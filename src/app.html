@@ -1,0 +1,844 @@
+<title>Ricaci</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d3fb8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow column, one question per screen; the petition preview is an A4 sheet. Accent = official ink blue, highlight = tactile-paving yellow. */
+:root {
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --ink: #141a24;
+  --muted: #5b6577;
+  --line: #d5dbe5;
+  --accent: #1d3fb8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3e9fb;
+  --pave: #f5c400;
+  --pave-ink: #3a2e00;
+  --ok: #157347;
+  --ok-soft: #dcf2e6;
+  --warn: #b42318;
+  --warn-soft: #fde4e1;
+  --paper: #ffffff;
+  --paper-ink: #111111;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-doc: "IBM Plex Serif", "Times New Roman", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1420; --surface: #171e2d; --ink: #e8ecf3; --muted: #9aa5b8; --line: #2a3448;
+  --accent: #8aa6ff; --accent-ink: #0b1230; --accent-soft: #1f2a4a;
+  --pave: #f5c400; --pave-ink: #2a2100;
+  --ok: #5fd39a; --ok-soft: #12301f; --warn: #ff8a7a; --warn-soft: #3a1714;
+  --paper: #f7f7f5; --paper-ink: #111111; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1420; --surface: #171e2d; --ink: #e8ecf3; --muted: #9aa5b8; --line: #2a3448;
+  --accent: #8aa6ff; --accent-ink: #0b1230; --accent-soft: #1f2a4a;
+  --pave: #f5c400; --pave-ink: #2a2100;
+  --ok: #5fd39a; --ok-soft: #12301f; --warn: #ff8a7a; --warn-soft: #3a1714;
+  --paper: #f7f7f5; --paper-ink: #111111; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-body); }
+.wrap { max-width: 620px; margin: 0 auto; padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; }
+.brand b { font: 800 26px/1 var(--font-display); letter-spacing: -0.02em; }
+.brand span { font-size: 13px; color: var(--muted); }
+h2 { font: 600 22px/1.25 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h3 { font: 600 13px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 14px; }
+
+/* tactile-paving progress */
+.pave { height: 12px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.pave > i { display: block; height: 100%; background-color: var(--pave);
+  background-image: radial-gradient(circle, rgba(0,0,0,.22) 1.6px, transparent 2px); background-size: 8px 8px; background-position: 2px 2px; transition: width .25s ease; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
+.stack { display: grid; gap: 10px; }
+label.field { display: grid; gap: 6px; font-weight: 500; }
+input[type=text], input[type=date], input[type=tel], input[type=email], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface); padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; min-height: 50px; }
+textarea { min-height: 120px; resize: vertical; }
+input:focus, select:focus, textarea:focus, button:focus-visible, .opt:focus-within { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.opt input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.opt .t { font-weight: 600; }
+.opt .d { font-size: 14px; color: var(--muted); }
+.opt .ref { font: 500 12px/1 var(--font-body); color: var(--muted); letter-spacing: .02em; margin-top: 4px; display: block; }
+
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.type { text-align: left; display: grid; gap: 4px; padding: 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; min-height: 96px; align-content: start; }
+.type.on { border-color: var(--accent); background: var(--accent-soft); }
+.type b { font: 600 17px/1.2 var(--font-display); }
+.type span { font-size: 13px; color: var(--muted); }
+.type.wide { grid-column: 1 / -1; min-height: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 14px/1.2 var(--font-body); padding: 9px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--accent); }
+a.chip { text-decoration: none; }
+
+.nav { display: flex; gap: 10px; }
+button.btn { font: 600 16px/1 var(--font-body); min-height: 52px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); flex: 1; }
+button.btn.grow { flex: 1; }
+button.btn:disabled { opacity: .45; cursor: default; }
+button.link { background: none; border: 0; color: var(--accent); font: 600 14px var(--font-body); padding: 6px 0; cursor: pointer; }
+.err { color: var(--warn); font-size: 14px; min-height: 1.2em; }
+
+.thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.thumbs figure { position: relative; margin: 0; }
+.thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+.thumbs button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 16px; cursor: pointer; }
+.drop { display: grid; place-items: center; gap: 4px; padding: 22px; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); font-weight: 600; cursor: pointer; text-align: center; }
+.drop small { color: var(--muted); font-weight: 400; }
+
+/* petition list */
+.pet { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.pet:first-of-type { border-top: 0; padding-top: 0; }
+.pet .row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.pet .s { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pet .to { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pill { flex: none; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill.draft { background: var(--line); color: var(--ink); }
+.pill.wait { background: var(--accent-soft); color: var(--accent); }
+.pill.late { background: var(--warn-soft); color: var(--warn); }
+.pill.done { background: var(--ok-soft); color: var(--ok); }
+.pet .acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.pet .acts .danger { color: var(--warn); }
+.days { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.days i { display: block; height: 100%; background: var(--accent); }
+.days.late i { background: var(--warn); }
+
+/* A4 preview */
+.sheet-wrap { overflow-x: auto; }
+.sheet { background: var(--paper); color: var(--paper-ink); font: 14.5px/1.6 var(--font-doc); padding: 32px 26px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(20,26,36,.10); display: grid; gap: 12px; }
+.sheet .date { text-align: right; }
+.sheet .to { text-align: center; font-weight: 600; }
+.sheet ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.sheet .sign { margin-top: 12px; white-space: pre-line; }
+.sheet [contenteditable="true"] { outline: 1.5px dashed #1d3fb8; outline-offset: 2px; border-radius: 2px; background: #f3f6ff; }
+.sheet .ek { font-size: 13px; }
+.editing-note { font-size: 13px; color: var(--muted); }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-weight: 500; max-width: calc(100% - 32px); z-index: 20; }
+.note { font-size: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); }
+.note.warn { background: var(--warn-soft); }
+.kv { display: grid; gap: 10px; }
+.kv div span { display: block; font-size: 13px; color: var(--muted); }
+.kv div b { font-weight: 500; overflow-wrap: anywhere; }
+/* in-app camera (standalone site only) */
+.cam { position: fixed; inset: 0; z-index: 30; background: #000; display: grid; grid-template-rows: 1fr auto; }
+.cam video { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.cam .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: #000; color: #fff; }
+.cam .gps { font: 500 13px/1.3 var(--font-body); color: #d9dee8; }
+.cam .gps.ok { color: #9be7b9; }
+.cam .shutter { width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: var(--pave); cursor: pointer; }
+.cam .shutter:disabled { opacity: .5; }
+.cam .close { justify-self: end; background: none; border: 1.5px solid #fff; color: #fff; border-radius: 12px; min-height: 48px; padding: 0 16px; font: 600 15px var(--font-body); cursor: pointer; }
+.cam .count { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px; background: rgba(0,0,0,.6); color: #fff; padding: 8px 12px; border-radius: 999px; font: 600 14px var(--font-body); }
+.drop.cam-btn { border-style: solid; background: var(--pave); color: var(--pave-ink); border-color: var(--pave); }
+.drop.cam-btn small { color: var(--pave-ink); opacity: .8; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="home" type="button"><b>Ricaci</b><span>erişilebilirlik dilekçesi</span></button>
+  </header>
+  <main id="app" class="stack" aria-live="polite">
+    <div class="card"><h2>Yükleniyor…</h2></div>
+  </main>
+</div>
+
+<!-- ============ DATA: petition templates (edit wording here) ============ -->
+<script type="application/json" id="templates">
+{
+  "closing": "mevzuata aykırı hususların 5378 sayılı Engelliler Hakkında Kanun kapsamında ivedilikle giderilmesini ve yapılan işlemler hakkında tarafıma 4982 sayılı Bilgi Edinme Hakkı Kanunu uyarınca yasal süresi içinde yazılı bilgi verilmesini; bu bilginin “gerekli uyarılar yapıldı” gibi soyut ifadelerle değil, uygulanan idari işlemin (ceza, süre verme, kapatma vb.) somut olarak belirtilerek verilmesini arz ederim.",
+  "types": [
+    {
+      "id": "bina", "title": "Bina / işletme", "desc": "Kapı, giriş basamağı, tuvalet, asansör",
+      "subject": "{name} İsimli İşletmede Tespit Edilen Erişilebilirlik Mevzuatı İhlalleri Hakkında",
+      "intro": "{date} tarihinde, {place} adresinde bulunan {name} isimli işletmeyi ziyaret etmek istedim. Ancak söz konusu yapıda şu sorunları tespit ettim:",
+      "outro": "Yukarıda belirtilen hususlar, engelli bireylerin toplumsal hayata tam ve eşit katılımını engellemekte ve hak ihlali oluşturmaktadır. Söz konusu yapının yerinde denetlenmesini, {closing}",
+      "violations": [
+        ["Kapı 90 cm'den dar", "TS 9111 4.6.2.1", "TS 9111 Madde 4.6.2.1 uyarınca kapı net genişliği iç kapılarda 90 cm’den, bağımsız bölüm kapılarında 100 cm’den az olmamalıdır. Ancak söz konusu mekanda kapı genişliği 90 cm’nin altındadır ve tekerlekli sandalye geçişine izin vermemektedir."],
+        ["Girişte 1,3 cm'den yüksek basamak, rampa yok", "TS 9111 4.3.6", "TS 9111 Madde 4.3.6 uyarınca 13 mm’den fazla olan seviye farklılıkları için rampa yapılmalıdır. Ancak giriş kot farkı 1,3 cm’den yüksek olmasına rağmen herhangi bir rampa veya düzenleme bulunmamaktadır."],
+        ["Sadece döner kapı var", "TS 9111 4.5.3", "TS 9111 Madde 4.5.3 uyarınca döner kapı bulunan yerlerde mutlaka menteşeli veya fotoselli ulaşılabilir bir alternatif bulunmalıdır. Mevcut girişte sadece döner kapı bulunmakta veya alternatif kapı tekerlekli sandalye kullanımına uygun değildir."],
+        ["Erişilebilir tuvalet yok", "TS 9111 4.7.3", "TS 9111 Madde 4.7.3 uyarınca umumi binalarda engelliler için standartlara uygun tuvalet bulunması zorunludur. Ancak tesiste erişilebilir tuvalet bulunmamaktadır."],
+        ["Erişilebilir tuvalet kilitli / depo olarak kullanılıyor", "5378 md. 4/A", "5378 sayılı Kanun Madde 4/A (Ayrımcılık Yasağı) gereğince engellilerin hizmetlerden yararlanması engellenemez. Tesisin erişilebilir tuvaleti kilitlidir veya amacı dışında kullanılarak engelliler için kullanılamaz hale getirilmiştir."],
+        ["Asansör yok / standartlara uygun değil", "TS 9111 4.3.8, 4.7.1.3", "TS 9111 Madde 4.3.8 ve 4.7.1.3 uyarınca ulaşılabilir güzergahta seviye değişiklikleri için asansör veya rampa sağlanmalıdır. Ancak katlar arası erişimi sağlayacak asansör bulunmamakta veya mevcut asansör standartlara uymamaktadır."]
+      ]
+    },
+    {
+      "id": "kaldirim", "title": "Kaldırım", "desc": "Dar, çukurlu, işgal edilmiş, yüksek bordür",
+      "subject": "{place} Üzerindeki Kaldırımlarda Erişilebilirlik Sorunları Hakkında",
+      "intro": "{date} tarihinde {place} adresindeki yaya yollarını kullanırken şu sorunları tespit ettim:",
+      "outro": "Bu durum, engelli vatandaşların seyahat özgürlüğünü kısıtlamakta ve can güvenliklerini tehlikeye atmaktadır. Belirtilen güzergahın Erişilebilirlik İzleme ve Denetleme Yönetmeliği kapsamında incelenmesini, {closing}",
+      "violations": [
+        ["Kaldırım 90 cm'den dar", "TS 9111 4.3.2", "TS 9111 Madde 4.3.2 uyarınca ulaşılabilir güzergahın net genişliği en az 90 cm olmalıdır. Ancak kaldırım genişliği bu standardın altında kaldığı için geçiş imkansızdır."],
+        ["İşlek kaldırım 150 cm'den dar", "TS 9111 Ek A.3", "TS 9111 Ek A.3 uyarınca iki yönlü geçişin olduğu işlek noktalarda genişlik en az 150 cm olmalıdır. Söz konusu noktada kaldırım 150 cm'den dardır."],
+        ["Çukur / kırık zemin", "TS 9111 4.3.5", "TS 9111 Madde 4.3.5 uyarınca zemin yüzeyleri sert, sabit ve bütünlüğü bozulmamış olmalıdır. Kaldırım üzerinde çukurlar ve/veya kırıklar mevcuttur."],
+        ["Masa, sandalye, tabela işgali", "TS 9111 4.3.2", "TS 9111 Madde 4.3.2 uyarınca kaldırım üzerine konulan masa, sandalye veya tabelalar net geçiş genişliğini 90 cm'nin altına düşürmekte ve erişilebilir güzergahı kapatmaktadır."],
+        ["Alçak / baş hizasında tehlikeli engel", "TS 9111 4.4.2.1", "TS 9111 Madde 4.4.2.1 uyarınca yaya yolunda kesici, delici veya baş seviyesinde (220 cm altı) tehlike yaratan nesneler bulunmamalıdır. Ancak belirtilen noktada görme engelliler için tehlike arz eden engeller mevcuttur."],
+        ["Kaldırıma park edilmiş araçlar", "TS 9111 4.11.1.2", "TS 9111 Madde 4.11.1.2 gereğince taşıt trafiği yaya kullanım alanlarından dışarıda tutulmalıdır. Kaldırım üzerine araç park edilmesini önleyecek engelleyiciler bulunmadığından kaldırım araç işgali altındadır."],
+        ["Sarı kılavuz iz yok", "TS 9111 4.4.2.2", "TS 9111 Madde 4.4.2.2 uyarınca görme engelliler için oryantasyon sağlayacak hissedilebilir yüzey (sarı kılavuz iz) uygulaması eksiktir veya mevcut değildir."],
+        ["Bordür 15 cm'den yüksek, rampa yok", "TS 9111 4.11.1.3", "TS 9111 Madde 4.11.1.3 uyarınca yaya geçişlerinde kaldırım yüksekliği (bordür) uygun eğimli rampalarla sıfırlanmalıdır. Ancak kaldırım yüksekliği 15 cm üzerindedir ve yola inilmesine olanak tanımamaktadır."]
+      ]
+    },
+    {
+      "id": "rampa", "title": "Rampa", "desc": "Dar, dik, korkuluksuz, kaygan",
+      "subject": "{place} Mevkiindeki Rampanın Standartlara Aykırılığı Hakkında",
+      "intro": "{date} tarihinde {place} girişinde/yakınında bulunan rampayı kullanmam gerekmiştir. Ancak söz konusu rampa, tasarımı ve fiziksel özellikleri bakımından kullanılamaz ve tehlikelidir. Tespit edilen teknik ihlaller:",
+      "outro": "Can güvenliğini tehlikeye atan bu yapının ivedilikle standartlara uygun hale getirilmesini, {closing}",
+      "violations": [
+        ["Rampa 90 cm'den dar", "TS 9111 4.5.1", "TS 9111 Madde 4.5.1 uyarınca rampa net genişliği en az 90 cm (kamu kullanımına açık binalarda 100 cm) olmalıdır. Mevcut rampa bu genişliğin altındadır."],
+        ["Eğim çok dik", "TS 9111 4.5.1", "TS 9111 Madde 4.5.1'de yüksekliğe göre belirlenen eğim sınırlarına (en fazla %6 ile %10 arası) uyulmamıştır. Rampa eğimi tek başına çıkılamayacak ve devrilme riski yaratacak kadar diktir."],
+        ["Önü kapalı / sahanlık yok", "TS 9111 4.4.3.3", "TS 9111 Madde 4.4.3.3 uyarınca rampa başı ve sonunda en az 150x150 cm sahanlık bulunmalıdır. Rampanın önünde manevra yapacak alan yoktur veya engelle kapatılmıştır."],
+        ["Doğrudan trafiğe açılıyor", "TS 9111 4.4.3.1", "TS 9111 Madde 4.4.3.1 uyarınca bordür rampaları taşıt yoluna taşmayacak ve güvenli olacak şekilde tasarlanmalıdır. Mevcut rampa doğrudan akan trafiğin içine açılmakta ve hayati tehlike yaratmaktadır."],
+        ["Korkuluk yok", "TS 9111 4.4.3.4", "TS 9111 Madde 4.4.3.4 uyarınca rampalarda 70 cm ve 90 cm yükseklikte iki sıra küpeşte/korkuluk bulunmalıdır. Mevcut rampada korkuluk yoktur veya standartlara uygun değildir."],
+        ["Kaygan zemin (mermer vb.)", "TS 9111 4.4.3", "TS 9111 Madde 4.4.3 uyarınca rampa yüzeyleri sert, kaymayan ve mat malzemeden olmalıdır. Rampa mermer vb. kaygan malzemeden yapılmış olup tekerleklerin tutunmasını engellemektedir."]
+      ]
+    },
+    {
+      "id": "otobus", "title": "Otobüs", "desc": "Rampa yok/arızalı, alınmadım, anons yok",
+      "subject": "{line} Hattında Yaşanan Erişilebilirlik ve Hizmet Kusuru Hakkında",
+      "intro": "{date} tarihinde{placeOpt} {line} hattında seyahat etmek istedim. Ancak aşağıda saydığım sorunlar nedeniyle seyahat hakkım engellenmiştir:",
+      "outro": "5378 sayılı Kanun Madde 7 uyarınca toplu taşıma araçlarının engellilerin kullanımına uygun olması zorunludur. Ayrıca Madde 4/A uyarınca engellilere yönelik makul düzenlemelerin yapılmaması ayrımcılık kapsamındadır. Sorumlu araç sürücüsü ve işletme hakkında idari işlem yapılmasını, araçtaki teknik eksikliklerin giderilmesini, {closing}",
+      "violations": [
+        ["Sürücü \"rampa yok\" dedi", "5378 md. 7", "Sürücü araçta engelli rampası bulunmadığını beyan etmiştir. 5378 sayılı Kanun gereği toplu taşıma araçlarının erişilebilir olması yasal zorunluluktur."],
+        ["Rampa arızalıydı", "5378 md. 7", "Araçtaki engelli rampasının arızalı olduğu gerekçesiyle hizmet verilmemiştir. Kamu hizmeti sunan araçların donanımlarının çalışır durumda tutulması idarenin sorumluluğundadır."],
+        ["Araç dolu, sürücü yer açtırmadı", "5378 md. 4/A", "Araç içi dolu olduğu gerekçesiyle araca alınmadım. Sürücü, engelli öncelikli alanda bulunan diğer yolcuları uyarmamış ve yer açılması için yetkisini kullanmamıştır."],
+        ["Bebek arabası yüzünden alınmadım", "5378 md. 4/A", "Sürücü, engelli alanında bebek arabası olduğunu gerekçe göstererek beni araca almamıştır. Bebek arabasının katlanmasını talep etmeyerek öncelik sırasını uygulamamış ve hizmetten yararlanmamı engellemiştir."],
+        ["Sesli durak anonsu yok", "5378 md. 7", "Araçta görme engelliler için hayati önem taşıyan sesli durak anons sistemi bulunmamakta veya çalıştırılmamaktadır."],
+        ["Durağa / kaldırıma yanaşmadı", "5378 md. 7", "Otobüs kaldırıma/durağa erişilebilir mesafede durmamış, rampanın açılabileceği uygun konumu almayarak araca binişimi imkansız hale getirmiştir."]
+      ]
+    },
+    {
+      "id": "diger", "title": "Başka bir sorun", "desc": "Kendi cümlelerinizle anlatın",
+      "subject": "{subject}",
+      "intro": "{date} tarihinde{placeOpt} yaşadığım durum aşağıda açıklanmıştır:",
+      "outro": "T.C. Anayasası’nın 10. maddesi ve 5378 sayılı Kanun’un 4/A maddesi uyarınca engelliliğe dayalı her türlü ayrımcılık yasaktır ve engellilere yönelik makul düzenlemelerin yapılması zorunludur. Konunun incelenmesini, {closing}",
+      "violations": []
+    }
+  ],
+  "followup": {
+    "subject": "{sentDate} Tarihli Dilekçeme Cevap Verilmemesi Hakkında",
+    "intro": "{sentDate} tarihinde{prevTo} “{prevSubject}” konulu dilekçe ile başvuruda bulundum{regNo}. Ancak 3071 sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun’un 7. maddesinde öngörülen 30 günlük yasal süre dolmasına rağmen tarafıma olumlu veya olumsuz herhangi bir cevap verilmemiştir. Bu nedenle;",
+    "items": [
+      "Dilekçeme yasal süresi içinde neden cevap verilmediğinin tarafıma açıklanmasını,",
+      "Önceki dilekçemde belirttiğim taleplerin ivedilikle yerine getirilmesini,",
+      "Yasal süreyi ihlal eden ve dilekçemi işleme almayan sorumlular hakkında idari işlem başlatılmasını,",
+      "Tarafıma yalnızca “gerekli işlemler yapıldı” şeklinde soyut bir cevap verilmemesini; yapılan işlemlerin (denetim, tutanak, idari yaptırım, süre verme vb.) somut olarak ve madde madde bildirilmesini,"
+    ],
+    "outro": "4982 sayılı Bilgi Edinme Hakkı Kanunu uyarınca yapılan işlemlere ilişkin bilgi ve belgelerin tarafıma iletilmesini arz ederim."
+  }
+}
+</script>
+
+<script>
+"use strict";
+// ============ constants ============
+const DATA = JSON.parse(document.getElementById("templates").textContent);
+const TYPES = DATA.types;
+const PROVINCES = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Şırnak","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
+const METRO = new Set(["Adana","Ankara","Antalya","Aydın","Balıkesir","Bursa","Denizli","Diyarbakır","Erzurum","Eskişehir","Gaziantep","Hatay","İstanbul","İzmir","Kahramanmaraş","Kayseri","Kocaeli","Konya","Malatya","Manisa","Mardin","Mersin","Muğla","Ordu","Sakarya","Samsun","Şanlıurfa","Tekirdağ","Trabzon","Van"]);
+const TRANSIT = { "Ankara":"EGO GENEL MÜDÜRLÜĞÜNE", "İstanbul":"İETT GENEL MÜDÜRLÜĞÜNE", "İzmir":"ESHOT GENEL MÜDÜRLÜĞÜNE" };
+const PERSONAL = [
+  { key:"fullname", label:"Adınız soyadınız", q:"Adınız ve soyadınız?" },
+  { key:"tc", label:"TC Kimlik No", q:"TC Kimlik numaranız?", hint:"11 hane. Sadece dilekçeye yazılır.", type:"tel", check: v => tcValid(v) || "Bu TC Kimlik No geçerli görünmüyor. 11 haneyi kontrol edin." },
+  { key:"address", label:"Adres", q:"Tebligat adresiniz?", long:true },
+  { key:"phone", label:"Telefon", q:"Telefon numaranız?", type:"tel" },
+  { key:"email", label:"E-posta", q:"E-posta adresiniz?", hint:"İsteğe bağlı", type:"email", optional:true },
+  { key:"kep", label:"KEP / UETS adresi", q:"KEP veya UETS adresiniz var mı?", hint:"İsteğe bağlı. Varsa cevapların buraya gönderilmesi istenir.", optional:true },
+];
+const LS_PROFILE = "ricaci.profile.v1", LS_HISTORY = "ricaci.history.v1";
+
+// ============ helpers ============
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const upTR = s => String(s || "").toLocaleUpperCase("tr-TR");
+const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
+const daysSince = iso => Math.floor((Date.parse(todayISO()) - Date.parse(iso)) / 864e5);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function tcValid(v) {
+  if (!/^[1-9]\d{10}$/.test(v)) return false;
+  const d = [...v].map(Number);
+  const d10 = ((d[0] + d[2] + d[4] + d[6] + d[8]) * 7 - (d[1] + d[3] + d[5] + d[7])) % 10;
+  const d11 = d.slice(0, 10).reduce((a, b) => a + b, 0) % 10;
+  return ((d10 + 10) % 10) === d[9] && d11 === d[10];
+}
+let toastTimer;
+function toast(msg) {
+  document.querySelector(".toast")?.remove();
+  const t = h("div", { class:"toast", role:"status", text: msg }); document.body.append(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 3200);
+}
+
+// ============ state ============
+let profile = store.get(LS_PROFILE, null);
+let history = store.get(LS_HISTORY, []);
+let S; // current flow
+function newFlow(kind = "new", extra = {}) {
+  S = { kind, step: 0, type: null, picked: new Set(), story: "", photos: [], il: profile?.il || "", ilce: profile?.ilce || "",
+        place: "", name: "", line: "", subject: "", date: todayISO(), time: "", dateTouched: false, gps: null, meta: null, to: "", toTouched: false,
+        editProfile: !profile, p: { ...(profile || {}) }, doc: null, savedId: null, ...extra };
+}
+const typeOf = id => TYPES.find(t => t.id === id);
+const saveHistory = () => store.set(LS_HISTORY, history);
+
+// ============ recipient suggestions ============
+function recipientOptions() {
+  if (S.kind === "followup") {
+    const prev = history.find(x => x.id === S.parentId);
+    return [prev?.to, "KAMU DENETÇİLİĞİ KURUMU BAŞKANLIĞINA", "TÜRKİYE İNSAN HAKLARI VE EŞİTLİK KURUMU BAŞKANLIĞINA"].filter(Boolean);
+  }
+  const il = S.il, ilce = S.ilce.trim(), metro = METRO.has(il);
+  const district = ilce ? `${upTR(ilce)} BELEDİYE BAŞKANLIĞINA` : null;
+  const city = il ? (metro ? `${upTR(il)} BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞINA` : `${upTR(il)} BELEDİYE BAŞKANLIĞINA`) : null;
+  switch (S.type) {
+    case "kaldirim": return [city, district].filter(Boolean);
+    case "otobus": return [TRANSIT[il], metro ? `${upTR(il)} BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞINA (Ulaşım Dairesi Başkanlığı)` : city].filter(Boolean);
+    case "diger": return [district, city].filter(Boolean);
+    default: return [district, city].filter(Boolean);
+  }
+}
+
+// ============ steps ============
+function steps() {
+  const L = [];
+  if (S.kind === "followup") {
+    L.push("regno", "to");
+  } else {
+    L.push("type");
+    if (!S.type) return L;
+    L.push(S.type === "diger" ? "story" : "violations", "photos", "il", "ilce", "place");
+    if (S.type === "bina") L.push("name");
+    if (S.type === "otobus") L.push("line");
+    if (S.type === "diger") L.push("subject");
+    L.push("date", "to");
+  }
+  if (S.editProfile) PERSONAL.forEach(f => L.push("p:" + f.key)); else L.push("profile");
+  L.push("preview");
+  return L;
+}
+
+const $app = document.getElementById("app");
+function go(delta) { S.step = Math.max(0, S.step + delta); render(); window.scrollTo({ top: 0 }); }
+function dirty() { S.doc = null; }
+
+function render() {
+  if (!S) return renderHome();
+  const L = steps(), id = L[S.step];
+  $app.replaceChildren();
+  if (id !== "preview") {
+    const pct = S.kind === "new" && !S.type ? 4 : Math.round(100 * (S.step + 1) / L.length);
+    $app.append(h("div", { class:"pave", role:"progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label":"İlerleme" }, h("i", { style:`width:${pct}%` })));
+  }
+  const view = id.startsWith("p:") ? stepPersonal(PERSONAL.find(f => "p:" + f.key === id)) : VIEWS[id]();
+  $app.append(view);
+  view.querySelector("input:not([type=checkbox]):not([type=file]),textarea,select")?.focus({ preventScroll: true });
+}
+
+function navRow({ next = "Devam", canNext = true, onNext = () => go(1), back = true } = {}) {
+  const b = h("button", { class:"btn primary", type:"submit", disabled: !canNext }, next);
+  return h("div", { class:"nav" },
+    back ? h("button", { class:"btn", type:"button", onclick: () => S.step === 0 ? exitFlow() : go(-1) }, "Geri") : null, b);
+}
+function exitFlow() { S = null; render(); }
+
+// one-question card with a form so Enter submits
+function qcard(title, hint, body, opts = {}) {
+  const err = h("div", { class:"err", role:"alert" });
+  const form = h("form", { class:"card", novalidate: true, onsubmit: e => {
+    e.preventDefault();
+    const r = opts.validate ? opts.validate() : true;
+    if (r !== true) { err.textContent = r; return; }
+    (opts.onNext || (() => go(1)))();
+  } }, h("h2", {}, title), hint ? h("p", { class:"muted" }, hint) : null, body, err, navRow(opts));
+  return form;
+}
+function textInput(id, value, onInput, attrs = {}) {
+  return attrs.long
+    ? h("textarea", { id, oninput: e => onInput(e.target.value) }, value || "")
+    : h("input", { id, type: attrs.type || "text", value: value || "", autocomplete: attrs.autocomplete || "off", inputmode: attrs.type === "tel" ? "numeric" : null, oninput: e => onInput(e.target.value) });
+}
+
+const VIEWS = {
+  type() {
+    const grid = h("div", { class:"types" }, TYPES.map(t => h("button", {
+      type:"button", class:"type" + (S.type === t.id ? " on" : "") + (t.id === "diger" ? " wide" : ""),
+      onclick: () => { if (S.type !== t.id) { S.type = t.id; S.picked = new Set(); S.toTouched = false; dirty(); } go(1); }
+    }, h("b", {}, t.title), h("span", {}, t.desc))));
+    const card = h("div", { class:"card" }, h("h2", {}, "Sorun ne ile ilgili?"), grid,
+      h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: exitFlow }, "Vazgeç")));
+    return card;
+  },
+  violations() {
+    const t = typeOf(S.type);
+    const list = h("div", { class:"stack" }, t.violations.map((v, i) => {
+      const cb = h("input", { type:"checkbox", id:"v" + i, checked: S.picked.has(i) || null, onchange: e => { e.target.checked ? S.picked.add(i) : S.picked.delete(i); lab.classList.toggle("on", e.target.checked); dirty(); } });
+      const lab = h("label", { class:"opt" + (S.picked.has(i) ? " on" : ""), for:"v" + i }, cb, h("div", {}, h("div", { class:"t" }, v[0]), h("span", { class:"ref" }, v[1])));
+      return lab;
+    }));
+    const extra = h("label", { class:"field" }, "Eklemek istediğiniz bir gözlem var mı? (isteğe bağlı)",
+      textInput("extra", S.story, v => { S.story = v; dirty(); }, { long: true }));
+    return qcard("Neler var?", "Birden fazla seçebilirsiniz. Her biri dilekçeye ilgili madde ile yazılır.", h("div", { class:"stack" }, list, extra),
+      { validate: () => S.picked.size > 0 || S.story.trim() ? true : "En az bir sorun seçin veya kendi gözleminizi yazın." });
+  },
+  story() {
+    return qcard("Ne oldu?", "Kendi cümlelerinizle anlatın. Kim, ne zaman, ne dedi, neyi engelledi.", textInput("story", S.story, v => { S.story = v; dirty(); }, { long: true }),
+      { validate: () => S.story.trim().length >= 20 || "Biraz daha ayrıntı yazın (en az 20 karakter)." });
+  },
+  photos() {
+    const input = h("input", { type:"file", id:"photo", accept:"image/*", multiple: true, hidden: true, onchange: async e => {
+      for (const f of e.target.files) {
+        if (!S.meta) await readMeta(f);
+        try { S.photos.push(await shrink(f)); } catch { toast("Bir fotoğraf okunamadı."); }
+      }
+      dirty(); render();
+    } });
+    const thumbs = h("div", { class:"thumbs" }, S.photos.map((src, i) => h("figure", {},
+      h("img", { src, alt:`EK-${i + 1} fotoğrafı` }),
+      h("button", { type:"button", "aria-label":`EK-${i + 1} fotoğrafını kaldır`, onclick: () => { S.photos.splice(i, 1); dirty(); render(); } }, "✕"))));
+    return qcard("Fotoğraf ekleyin", "İsteğe bağlı ama çok etkili. Her fotoğraf dilekçeye EK olarak, ayrı sayfada eklenir.",
+      h("div", { class:"stack" },
+        CAN_CAM ? h("button", { type:"button", class:"drop cam-btn", onclick: openCamera }, "Konumlu fotoğraf çek", h("small", {}, "Tarih, saat ve GPS fotoğrafın üzerine basılır")) : null,
+        h("label", { class:"drop", for:"photo" }, CAN_CAM ? "Galeriden seç" : "Fotoğraf çek veya seç", h("small", {}, CAN_CAM ? "Tarih ve konum fotoğraf bilgisinden okunur" : "Telefonda kamera açılır")),
+        input, S.photos.length ? thumbs : null, metaNote()),
+      { next: S.photos.length ? "Devam" : "Fotoğrafsız devam" });
+  },
+  il() {
+    const sel = h("select", { id:"il", onchange: e => { S.il = e.target.value; S.toTouched = false; dirty(); } },
+      h("option", { value:"" }, "İl seçin"), PROVINCES.map(p => h("option", { value:p, selected: S.il === p || null }, p)));
+    return qcard("Hangi ilde?", null, sel, { validate: () => !!S.il || "Bir il seçin." });
+  },
+  ilce() {
+    return qcard("Hangi ilçede?", "Örn. Çankaya, Kadıköy, Melikgazi", textInput("ilce", S.ilce, v => { S.ilce = v; S.toTouched = false; dirty(); }),
+      { validate: () => !!S.ilce.trim() || "İlçeyi yazın." });
+  },
+  place() {
+    const q = { bina:"İşletmenin adresi?", kaldirim:"Hangi cadde veya sokak?", rampa:"Rampa nerede?", otobus:"Hangi durakta oldu?", diger:"Nerede oldu?" }[S.type];
+    const optional = S.type === "otobus" || S.type === "diger";
+    const mapLink = S.gps ? h("div", { class:"chips" }, h("a", { class:"chip", href: mapsUrl(S.gps), target:"_blank", rel:"noopener" }, "Fotoğrafın konumunu haritada aç ↗")) : null;
+    const hint = (optional ? "İsteğe bağlı. " : "Mahalle, cadde, numara. ") + (S.gps ? "Fotoğrafın GPS konumu dilekçeye harita linki olarak eklenecek; adresi yine de yazın." : "");
+    return qcard(q, hint, h("div", { class:"stack" }, textInput("place", S.place, v => { S.place = v; dirty(); }), mapLink),
+      { validate: () => optional || !!S.place.trim() || "Adresi yazın." });
+  },
+  name() {
+    return qcard("İşletmenin adı?", "Tabelada yazan ad", textInput("name", S.name, v => { S.name = v; dirty(); }), { validate: () => !!S.name.trim() || "İşletmenin adını yazın." });
+  },
+  line() {
+    return qcard("Hangi hat?", "Hat numarası, varsa araç plakası. Örn. 413 (06 ABC 123)", textInput("line", S.line, v => { S.line = v; dirty(); }), { validate: () => !!S.line.trim() || "Hat numarasını yazın." });
+  },
+  subject() {
+    return qcard("Dilekçenin konusu?", "Tek cümle. Örn. Tiyatro biletinin çevrim içi alınamaması", textInput("subject", S.subject, v => { S.subject = v; dirty(); }), { validate: () => !!S.subject.trim() || "Konuyu yazın." });
+  },
+  date() {
+    return qcard("Ne zaman oldu?", S.meta?.date ? "Fotoğraftan alındı, gerekirse değiştirin." : null, h("div", { class:"stack" },
+        h("label", { class:"field" }, "Tarih", h("input", { id:"date", type:"date", value:S.date, max: todayISO(), oninput: e => { S.date = e.target.value; S.dateTouched = true; dirty(); } })),
+        h("label", { class:"field" }, "Saat (isteğe bağlı)", h("input", { id:"time", type:"time", value:S.time, oninput: e => { S.time = e.target.value; dirty(); } }))),
+      { validate: () => !!S.date || "Tarihi seçin." });
+  },
+  regno() {
+    const prev = history.find(x => x.id === S.parentId);
+    return qcard("Önceki dilekçenin kayıt numarası?", `“${prev?.subject || ""}” (${fmtDate(prev?.sentAt)}). Kurum size evrak/kayıt numarası verdiyse yazın, yoksa boş bırakın.`,
+      textInput("regno", S.regNo || "", v => { S.regNo = v; dirty(); }));
+  },
+  to() {
+    const opts = recipientOptions();
+    if (!S.toTouched && !S.to && opts[0]) S.to = opts[0];
+    if (!S.toTouched && opts[0] && !opts.includes(S.to)) S.to = opts[0];
+    const inp = textInput("to", S.to, v => { S.to = v; S.toTouched = true; dirty(); }, { long: false });
+    const chips = h("div", { class:"chips" }, opts.map(o => h("button", { type:"button", class:"chip", onclick: () => { S.to = o; S.toTouched = true; inp.value = o; dirty(); } }, o)));
+    const hint = S.kind === "followup"
+      ? "Aynı kuruma tekrar yazabilir veya bir üst mercie gidebilirsiniz. Kamu Denetçiliği Kurumu, idare 30 gün içinde cevap vermediğinde başvurulabilecek yerdir."
+      : "Önerilerden birine dokunun veya düzenleyin.";
+    return qcard("Dilekçe kime gidecek?", hint, h("div", { class:"stack" }, inp, opts.length > 1 || S.kind === "followup" ? chips : null),
+      { validate: () => !!S.to.trim() || "Kurumu yazın." });
+  },
+  profile() {
+    const p = S.p;
+    const kv = h("div", { class:"kv" }, PERSONAL.filter(f => p[f.key]).map(f => h("div", {}, h("span", {}, f.label), h("b", {}, f.key === "tc" ? p.tc.slice(0, 3) + "•••••" + p.tc.slice(-3) : p[f.key]))));
+    return qcard("Bilgileriniz", "Bu telefonda kayıtlı, başka yere gönderilmez.",
+      h("div", { class:"stack" }, kv, h("div", {}, h("button", { type:"button", class:"link", onclick: () => { S.editProfile = true; render(); } }, "Bilgilerimi düzenle"))),
+      { next:"Doğru, devam" });
+  },
+  preview() { return renderPreview(); },
+};
+
+function stepPersonal(f) {
+  const isLast = f === PERSONAL[PERSONAL.length - 1];
+  return qcard(f.q, f.hint, textInput("p_" + f.key, S.p[f.key], v => { S.p[f.key] = v.trim(); dirty(); }, { long: f.long, type: f.type }), {
+    validate: () => {
+      const v = (S.p[f.key] || "").trim();
+      if (!v) return f.optional ? true : "Bu bilgi dilekçede zorunlu.";
+      return f.check ? f.check(v) : true;
+    },
+    onNext: () => {
+      if (!isLast) return go(1);
+      profile = { ...S.p, il: S.il || profile?.il, ilce: S.ilce || profile?.ilce };
+      if (!store.set(LS_PROFILE, profile)) toast("Bilgiler bu tarayıcıda kaydedilemedi, sonraki dilekçede tekrar sorulacak.");
+      S.editProfile = false; S.step = steps().length - 1; render(); window.scrollTo({ top: 0 });
+    },
+  });
+}
+
+// ============ photo metadata (EXIF) ============
+const withTime = (text, dateStr) => S.time ? text.replace(`${dateStr} tarihinde`, `${dateStr} tarihinde saat ${S.time} sularında`) : text;
+const mapsUrl = g => `https://maps.google.com/?q=${g.lat.toFixed(6)},${g.lon.toFixed(6)}`;
+async function readMeta(file) {
+  if (!window.exifr) return;
+  try {
+    const m = await exifr.parse(file, { tiff: true, exif: true, gps: true, ifd1: false, interop: false, xmp: false, icc: false, iptc: false, jfif: false, ihdr: false });
+    const dt = m?.DateTimeOriginal || m?.CreateDate;
+    const meta = { date: null, gps: null };
+    if (dt instanceof Date && !isNaN(dt)) {
+      const iso = new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString();
+      meta.date = iso.slice(0, 10); meta.time = iso.slice(11, 16);
+      if (!S.dateTouched && meta.date <= todayISO()) { S.date = meta.date; S.time = meta.time; }
+    }
+    if (Number.isFinite(m?.latitude) && Number.isFinite(m?.longitude) && (m.latitude || m.longitude)) { S.gps = meta.gps = { lat: m.latitude, lon: m.longitude }; reverseGeocode(S.gps); }
+    S.meta = meta;
+  } catch { S.meta = { date: null, gps: null }; }
+}
+function metaNote() {
+  if (!S.photos.length || !S.meta) return null;
+  const m = S.meta, bits = [];
+  if (m.date) bits.push(`tarih ${fmtDate(m.date)} ${m.time}`);
+  if (m.gps) bits.push("GPS konumu");
+  if (S.geo) bits.push(`adres (${[S.geo.ilce, S.geo.il].filter(Boolean).join(", ")})`);
+  return bits.length
+    ? h("div", { class:"note" }, `Fotoğraftan alındı: ${bits.join(", ")}. Sonraki adımlarda kontrol edebilirsiniz.`)
+    : h("div", { class:"note" }, "Bu fotoğrafta tarih veya konum bilgisi yok. Telefonun kamerasında konum açık değilse ya da fotoğraf WhatsApp gibi bir uygulamadan geldiyse bu bilgiler silinmiş olur.");
+}
+
+// ============ in-app camera + reverse geocoding (work on the standalone site; the Claude viewer blocks camera, location and outside requests) ============
+const CAN_CAM = window.top === window && !!navigator.mediaDevices?.getUserMedia && "geolocation" in navigator && window.isSecureContext;
+const normTR = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/\s+(ilçesi|ili|merkez)$/u, "").trim();
+async function reverseGeocode(g) {
+  if (window.top !== window) return; // blocked inside the viewer
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=tr&lat=${g.lat}&lon=${g.lon}`);
+    if (!r.ok) return;
+    const a = (await r.json()).address || {};
+    const il = PROVINCES.find(p => normTR(p) === normTR(a.province || a.state || a.city));
+    const ilce = a.town || a.county || a.city_district || a.district || "";
+    const mah = a.neighbourhood || a.suburb || a.quarter || "";
+    const street = [a.road, a.house_number ? "No:" + a.house_number : ""].filter(Boolean).join(" ");
+    const place = [mah ? (/mah/i.test(mah) ? mah : mah + " Mah.") : "", street].filter(Boolean).join(", ");
+    S.geo = { il, ilce: ilce.replace(/ İlçesi$/u, ""), place };
+    if (il && !S.il) S.il = il;
+    if (S.geo.ilce && !S.ilce.trim()) S.ilce = S.geo.ilce;
+    if (place && !S.place.trim()) S.place = place;
+    S.toTouched = false; dirty();
+    if (steps()[S.step] === "photos") render();
+  } catch {}
+}
+let camStream = null, geoWatch = null;
+function closeCamera() {
+  camStream?.getTracks().forEach(t => t.stop()); camStream = null;
+  if (geoWatch != null) navigator.geolocation.clearWatch(geoWatch); geoWatch = null;
+  document.querySelector(".cam")?.remove(); dirty(); render();
+}
+async function openCamera() {
+  let fix = null;
+  const gpsEl = h("div", { class:"gps" }, "Konum alınıyor…");
+  const video = h("video", { autoplay: true, playsinline: true, muted: true });
+  const count = h("div", { class:"count" }, `${S.photos.length} fotoğraf`);
+  const shutter = h("button", { class:"shutter", type:"button", "aria-label":"Fotoğraf çek", disabled: true });
+  const ui = h("div", { class:"cam", role:"dialog", "aria-label":"Kamera" }, video, count,
+    h("div", { class:"bar" }, gpsEl, shutter, h("button", { class:"close", type:"button", onclick: closeCamera }, "Bitti")));
+  document.body.append(ui);
+  geoWatch = navigator.geolocation.watchPosition(p => {
+    fix = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+    gpsEl.textContent = `Konum hazır · ±${fix.acc} m`; gpsEl.classList.add("ok");
+  }, err => { gpsEl.textContent = err.code === 1 ? "Konum izni verilmedi, fotoğraf konumsuz çekilir" : "Konum bulunamadı, açık alanda deneyin"; },
+  { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = camStream; await video.play(); shutter.disabled = false;
+  } catch { closeCamera(); return toast("Kamera açılamadı. İzin verin veya Galeriden seç'i kullanın."); }
+  shutter.onclick = () => {
+    const now = new Date();
+    const k = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
+    const g = c.getContext("2d"); g.drawImage(video, 0, 0, c.width, c.height);
+    const iso = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString();
+    const stamp = `${fmtDate(iso.slice(0, 10))} ${iso.slice(11, 19)}` + (fix ? `  ·  ${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}  ±${fix.acc} m` : "  ·  konum yok") + "  ·  Ricaci";
+    const fs = Math.max(14, Math.round(c.width / 48)), pad = Math.round(fs * 0.6);
+    g.fillStyle = "rgba(0,0,0,.62)"; g.fillRect(0, c.height - fs - pad * 2, c.width, fs + pad * 2);
+    g.fillStyle = "#ffffff"; g.font = `600 ${fs}px "IBM Plex Sans", system-ui, sans-serif`; g.textBaseline = "middle";
+    g.fillText(stamp, pad, c.height - pad - fs / 2, c.width - pad * 2);
+    S.photos.push(c.toDataURL("image/jpeg", 0.85));
+    if (!S.dateTouched) { S.date = iso.slice(0, 10); S.time = iso.slice(11, 16); }
+    if (fix && !S.gps) { S.gps = { lat: fix.lat, lon: fix.lon }; reverseGeocode(S.gps); }
+    if (!S.meta?.date && !S.meta?.gps) S.meta = { date: iso.slice(0, 10), time: iso.slice(11, 16), gps: fix ? S.gps : null, cam: true };
+    count.textContent = `${S.photos.length} fotoğraf`;
+    ui.animate?.([{ opacity: .3 }, { opacity: 1 }], { duration: 180 });
+  };
+}
+
+// ============ photos ============
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); }; img.src = url;
+  });
+}
+
+// ============ document model ============
+function buildDoc() {
+  if (S.kind === "followup") {
+    const prev = history.find(x => x.id === S.parentId) || {};
+    const f = DATA.followup, sameTo = S.to.trim() === (prev.to || "").trim();
+    const vars = { sentDate: fmtDate(prev.sentAt), prevSubject: prev.subject || "", regNo: S.regNo?.trim() ? ` (kayıt no: ${S.regNo.trim()})` : "",
+                   prevTo: sameTo ? " kurumunuza" : ` ${prev.to || ""}` };
+    return { to: S.to.trim(), subject: fill(f.subject, vars), intro: fill(f.intro, vars), items: [...f.items], extra: "", outro: f.outro, title: "Takip: " + (prev.subject || "") };
+  }
+  const t = typeOf(S.type);
+  const vars = { date: fmtDate(S.date), place: S.place.trim(), name: S.name.trim(), line: S.line.trim(), subject: S.subject.trim(),
+                 placeOpt: S.place.trim() ? `, ${S.place.trim()} mevkiinde` : "", closing: DATA.closing };
+  const items = [...S.picked].sort((a, b) => a - b).map(i => t.violations[i][2]);
+  const loc = S.gps ? `Tespit konumu (fotoğrafın GPS verisi): ${S.gps.lat.toFixed(6)}, ${S.gps.lon.toFixed(6)} – ${mapsUrl(S.gps)}` : "";
+  return { to: S.to.trim(), subject: fill(t.subject, vars), intro: withTime(fill(t.intro, vars), vars.date), items, extra: S.story.trim(), loc, outro: fill(t.outro, vars), title: fill(t.subject, vars) };
+}
+function signLines() {
+  const p = S.p;
+  return [
+    "Saygılarımla,", "",
+    `Ad Soyad: ${p.fullname || ""}`, `TC Kimlik No: ${p.tc || ""}`, "İmza:", "",
+    p.kep ? "Not: Tebligatların öncelikle KEP/UETS adresime yapılmasını arz ederim." : null,
+    `Adres: ${p.address || ""}`, `Telefon: ${p.phone || ""}`, p.email ? `E-posta: ${p.email}` : null, p.kep ? `KEP/UETS: ${p.kep}` : null,
+  ].filter(x => x !== null);
+}
+const ekLines = () => S.photos.map((_, i) => `EK-${i + 1}: Tespit fotoğrafı`);
+function plainText(doc) {
+  const out = [fmtDate(todayISO()), "", doc.to, "", "KONU: " + doc.subject, "", doc.intro, ""];
+  doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
+  if (doc.items.length) out.push("");
+  if (doc.extra) out.push(doc.extra, "");
+  if (doc.loc) out.push(doc.loc, "");
+  out.push(doc.outro, "", ...signLines());
+  if (S.photos.length) out.push("", "EKLER:", ...ekLines());
+  return out.join("\n");
+}
+
+// ============ preview ============
+let editing = false;
+function renderPreview() {
+  if (!S.doc) S.doc = buildDoc();
+  const d = S.doc;
+  const ed = (key, idx) => ({ contenteditable: editing ? "true" : null, oninput: e => { const v = e.target.innerText.trim(); idx == null ? (d[key] = v) : (d.items[idx] = v); } });
+  const sheet = h("article", { class:"sheet", "aria-label":"Dilekçe önizlemesi" },
+    h("div", { class:"date" }, fmtDate(todayISO())),
+    h("div", { class:"to", ...ed("to") }, d.to),
+    h("p", {}, h("b", {}, "KONU: "), h("span", ed("subject"), d.subject)),
+    h("p", ed("intro"), d.intro),
+    d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
+    d.extra || editing ? h("p", ed("extra"), d.extra) : null,
+    d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere" }, d.loc) : null,
+    h("p", ed("outro"), d.outro),
+    h("div", { class:"sign" }, signLines().join("\n")),
+    S.photos.length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null);
+
+  const pdfBtn = h("button", { class:"btn primary", type:"button", onclick: () => downloadPdf(pdfBtn) }, "PDF indir");
+  const copyBtn = h("button", { class:"btn grow", type:"button", onclick: () => copyText(plainText(d)) }, "Metni kopyala");
+  const editBtn = h("button", { class:"link", type:"button", onclick: () => { editing = !editing; render(); } }, editing ? "Düzenlemeyi bitir" : "Metni düzenle");
+  const rec = S.savedId && history.find(x => x.id === S.savedId);
+  const sentBox = rec?.sentAt
+    ? h("div", { class:"note" }, `${fmtDate(rec.sentAt)} tarihinde gönderildi olarak kaydedildi. 30 gün dolunca Dilekçelerim'de takip dilekçesi hazır olacak.`)
+    : h("div", { class:"card" },
+        h("h3", {}, "Gönderdikten sonra"),
+        h("p", { class:"muted" }, "Elden verin, CİMER formuna metni yapıştırın veya KEP ile gönderin. Sonra işaretleyin, 30 günlük süreyi sizin için sayalım."),
+        h("div", { class:"chips" },
+          h("a", { class:"chip", href:"https://www.cimer.gov.tr", target:"_blank", rel:"noopener" }, "CİMER'i aç ↗")),
+        h("button", { class:"btn", type:"button", onclick: markSent }, "Gönderdim"));
+
+  return h("div", { class:"stack" },
+    h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { editing = false; go(-1); } }, "Geri"), h("h2", { style:"align-self:center" }, "Dilekçeniz hazır")),
+    editing ? h("p", { class:"editing-note" }, "Kesikli çizgili alanlara dokunup düzenleyin. Kişisel bilgiler için Geri'ye gidin.") : null,
+    h("div", { class:"sheet-wrap" }, sheet),
+    h("div", {}, editBtn),
+    h("div", { class:"nav" }, copyBtn, pdfBtn),
+    sentBox);
+}
+
+async function copyText(text) {
+  saveDraft();
+  try { await navigator.clipboard.writeText(text); toast("Metin kopyalandı. CİMER'de açıklama alanına yapıştırın."); }
+  catch {
+    const ta = h("textarea", { readonly: true, style:"position:fixed;opacity:0" }, text); document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    ta.remove(); toast(ok ? "Metin kopyalandı." : "Kopyalanamadı. Metni düzenle modunda seçip kopyalayın.");
+  }
+}
+
+function saveDraft() {
+  const d = S.doc; if (!d) return;
+  const base = { type: S.kind === "followup" ? "takip" : S.type, to: d.to, subject: d.subject, title: d.title, parentId: S.parentId || null, text: plainText(d) };
+  if (S.savedId) { const r = history.find(x => x.id === S.savedId); if (r) Object.assign(r, base); }
+  else { S.savedId = uid(); history.unshift({ id: S.savedId, createdAt: todayISO(), sentAt: null, answeredAt: null, ...base }); }
+  saveHistory();
+}
+function markSent() {
+  saveDraft();
+  const r = history.find(x => x.id === S.savedId); r.sentAt = todayISO();
+  if (r.parentId) { const p = history.find(x => x.id === r.parentId); if (p) p.followedUp = true; }
+  saveHistory(); toast("Kaydedildi. Süre bugünden başladı."); render();
+}
+
+// ============ PDF ============
+let downloadsCap;
+const downloadsReady = (async () => { try { downloadsCap = window.claude?.use ? await window.claude.use("downloads") : null; } catch { downloadsCap = null; } })();
+
+function pdfDefinition(doc) {
+  const content = [
+    { text: fmtDate(todayISO()), alignment: "right", margin: [0, 0, 0, 18] },
+    { text: doc.to, bold: true, alignment: "center", margin: [0, 0, 0, 18] },
+    { text: [{ text: "KONU: ", bold: true }, doc.subject], margin: [0, 0, 0, 12] },
+    { text: doc.intro, margin: [0, 0, 0, 10] },
+  ];
+  if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
+  if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, 10] });
+  if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 0, 0, 10] });
+  content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
+  content.push({ text: signLines().join("\n"), alignment: "left", lineHeight: 1.25 });
+  if (S.photos.length) content.push({ text: [{ text: "EKLER:\n", bold: true }, ekLines().join("\n")], margin: [0, 18, 0, 0] });
+  S.photos.forEach((src, i) => content.push(
+    { text: `EK-${i + 1}: Tespit fotoğrafı`, bold: true, alignment: "center", pageBreak: "before", margin: [0, 0, 0, 12] },
+    { image: src, fit: [480, 660], alignment: "center" }));
+  return { pageSize: "A4", pageMargins: [62, 60, 56, 60], content,
+           defaultStyle: { font: "Roboto", fontSize: 11, lineHeight: 1.3, alignment: "justify" },
+           info: { title: doc.subject, creator: "Ricaci" } };
+}
+async function downloadPdf(btn) {
+  saveDraft();
+  if (!window.pdfMake) return toast("PDF aracı yükleniyor, birkaç saniye sonra tekrar deneyin.");
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "Hazırlanıyor…";
+  const name = `dilekce_${todayISO()}_${(S.kind === "followup" ? "takip" : S.type)}.pdf`;
+  try {
+    await downloadsReady;
+    const pdf = pdfMake.createPdf(pdfDefinition(S.doc));
+    if (downloadsCap) {
+      const blob = await new Promise(r => pdf.getBlob(r));
+      try { await downloadsCap.save({ filename: name, data: blob }); toast("PDF kaydedildi."); }
+      catch (e) {
+        if (e?.code === "declined") toast("İndirme iptal edildi.");
+        else if (e?.code === "host_unavailable") toast("Bu uygulama dosya kaydedemiyor. Sayfayı tarayıcıda açın veya metni kopyalayın.");
+        else if (e?.code === "rate_limited") toast("Bir indirme penceresi zaten açık.");
+        else toast("PDF burada indirilemiyor. Metni kopyalayıp kullanabilirsiniz.");
+      }
+    } else if (window.top === window) { pdf.download(name); toast("PDF indiriliyor."); }
+    else toast("PDF bu görünümde indirilemiyor. Metni kopyalayıp kullanabilirsiniz.");
+  } catch { toast("PDF oluşturulamadı. Metni kopyalayıp kullanabilirsiniz."); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+// ============ home ============
+function status(r) {
+  if (r.answeredAt) return { cls:"done", text:"Cevap geldi" };
+  if (!r.sentAt) return { cls:"draft", text:"Taslak" };
+  const n = daysSince(r.sentAt);
+  if (n >= 30) return { cls:"late", text: r.followedUp ? "Takip yazıldı" : `${n}. gün · süre doldu` };
+  return { cls:"wait", text:`${n}. gün / 30` };
+}
+function renderHome() {
+  $app.replaceChildren();
+  const start = (type) => { newFlow(); if (type) { S.type = type; S.step = 1; } render(); window.scrollTo({ top: 0 }); };
+  const hero = h("section", { class:"card" },
+    h("h2", {}, "Erişilemeyen bir yer mi gördünüz?"),
+    h("p", { class:"muted" }, "Birkaç soruya cevap verin, ilgili TS 9111 ve 5378 sayılı Kanun maddeleriyle hazırlanmış dilekçeniz PDF olarak hazır olsun."),
+    h("div", { class:"types" }, TYPES.map(t => h("button", { type:"button", class:"type" + (t.id === "diger" ? " wide" : ""), onclick: () => start(t.id) }, h("b", {}, t.title), h("span", {}, t.desc)))));
+
+  const listCard = h("section", { class:"card" }, h("h3", {}, "Dilekçelerim"));
+  if (!history.length) listCard.append(h("p", { class:"muted" }, "Hazırladığınız dilekçeler burada görünür. Gönderdiğinizi işaretlerseniz 30 günlük cevap süresini sayar, süre dolunca tek dokunuşla takip dilekçesi hazırlar."));
+  history.forEach(r => {
+    const st = status(r), n = r.sentAt ? daysSince(r.sentAt) : 0;
+    const acts = h("div", { class:"acts" });
+    if (r.sentAt && !r.answeredAt) acts.append(
+      h("button", { class:"link", type:"button", onclick: () => { newFlow("followup", { parentId: r.id, to: r.to }); render(); } }, n >= 30 ? "Takip dilekçesi yaz" : "Erken takip yaz"),
+      h("button", { class:"link", type:"button", onclick: () => { r.answeredAt = todayISO(); saveHistory(); render(); } }, "Cevap geldi"));
+    if (!r.sentAt) acts.append(h("button", { class:"link", type:"button", onclick: () => { r.sentAt = todayISO(); saveHistory(); toast("Süre bugünden başladı."); render(); } }, "Gönderdim"));
+    acts.append(h("button", { class:"link", type:"button", onclick: () => copyStored(r) }, "Metni kopyala"));
+    const del = h("button", { class:"link danger", type:"button", onclick: () => {
+      if (del.dataset.armed) { history = history.filter(x => x.id !== r.id); saveHistory(); render(); }
+      else { del.dataset.armed = "1"; del.textContent = "Silmek için tekrar dokunun"; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "Sil"; } }, 4000); }
+    } }, "Sil");
+    acts.append(del);
+    listCard.append(h("div", { class:"pet" },
+      h("div", { class:"row" }, h("div", { class:"s" }, r.subject), h("span", { class:"pill " + st.cls }, st.text)),
+      h("div", { class:"to" }, r.to + (r.sentAt ? ` · gönderim ${fmtDate(r.sentAt)}` : "")),
+      r.sentAt && !r.answeredAt ? h("div", { class:"days" + (n >= 30 ? " late" : "") }, h("i", { style:`width:${Math.min(100, n / 30 * 100)}%` })) : null,
+      acts));
+  });
+
+  const prof = h("section", { class:"card" }, h("h3", {}, "Bilgilerim"));
+  if (profile) {
+    prof.append(h("p", {}, profile.fullname), h("p", { class:"muted" }, "Bu telefonda kayıtlı. Her dilekçeye otomatik eklenir, hiçbir sunucuya gönderilmez."));
+    const del = h("button", { class:"link danger", type:"button", onclick: () => {
+      if (del.dataset.armed) { store.del(LS_PROFILE); profile = null; render(); }
+      else { del.dataset.armed = "1"; del.textContent = "Bilgilerim silinsin mi? Tekrar dokunun"; }
+    } }, "Bilgilerimi sil");
+    prof.append(h("div", { class:"acts", style:"display:flex;gap:16px;flex-wrap:wrap" },
+      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); S.editProfile = true; renderProfileEditor(); } }, "Düzenle"), del));
+  } else prof.append(h("p", { class:"muted" }, "İlk dilekçede adınızı, TC numaranızı ve adresinizi bir kez sorarız. Sadece bu telefonda saklanır."));
+
+  $app.append(hero, listCard, prof);
+}
+function copyStored(r) {
+  navigator.clipboard?.writeText(r.text).then(() => toast("Metin kopyalandı."), () => toast("Kopyalanamadı."));
+}
+function renderProfileEditor() {
+  $app.replaceChildren();
+  const fields = PERSONAL.map(f => h("label", { class:"field" }, f.label + (f.optional ? " (isteğe bağlı)" : ""),
+    textInput("pe_" + f.key, profile?.[f.key], v => { S.p[f.key] = v.trim(); }, { long: f.long, type: f.type })));
+  const err = h("div", { class:"err", role:"alert" });
+  $app.append(h("form", { class:"card", onsubmit: e => {
+    e.preventDefault();
+    for (const f of PERSONAL) {
+      const v = (S.p[f.key] || "").trim();
+      if (!v && !f.optional) return err.textContent = `${f.label} gerekli.`;
+      if (v && f.check) { const r = f.check(v); if (r !== true) return err.textContent = r; }
+    }
+    profile = { ...profile, ...S.p }; store.set(LS_PROFILE, profile); toast("Bilgileriniz kaydedildi."); S = null; render();
+  } }, h("h2", {}, "Bilgilerim"), ...fields, err,
+    h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { S = null; render(); } }, "Vazgeç"), h("button", { class:"btn primary", type:"submit" }, "Kaydet"))));
+}
+
+document.getElementById("home").addEventListener("click", () => { S = null; editing = false; render(); window.scrollTo({ top: 0 }); });
+render();
+if (window.top === window && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
