@@ -1,5 +1,5 @@
 // Offline cache: app shell + libraries. Bump VERSION on each release.
-const VERSION = "ricaci-v7";
+const VERSION = "ricaci-v8";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./geo.json",
   "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js",
@@ -9,7 +9,7 @@ self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c =>
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.hostname === "nominatim.openstreetmap.org") return;
+  if (e.request.method !== "GET" || url.hostname === "nominatim.openstreetmap.org" || url.pathname.startsWith("/api/")) return;
   // network first for the page, cache first for libraries
   if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return r; }).catch(() => caches.match("./index.html")));
