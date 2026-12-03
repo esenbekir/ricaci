@@ -272,6 +272,8 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
 <script>
 "use strict";
 // ============ constants ============
+// Where "Sorun / Öneri" mail goes. Empty = button hidden.
+const FEEDBACK_EMAIL = "";
 const DATA = JSON.parse(document.getElementById("templates").textContent);
 const TYPES = DATA.types.filter(t => !t.hidden); // bus is hidden until it is split into vehicle vs driver petitions
 const PROVINCES = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Şırnak","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
@@ -1017,7 +1019,9 @@ function renderHome() {
       h("li", {}, "Fotoğraf ekleyin. Tarih ve konum fotoğraftan kendiliğinden okunur."),
       h("li", {}, "Bilgilerinizi bir kez yazın. Bu telefonda saklanır, bir daha sorulmaz."),
       h("li", {}, "PDF'i indirin; elden verin, CİMER'e ekleyin veya KEP ile gönderin. \"Gönderdim\" derseniz 30 gün sonra takip dilekçesini hazırlar.")));
-  $app.append(hero, howto, listCard, prof);
+  const fb = FEEDBACK_EMAIL ? h("div", { class:"nav" }, h("a", { class:"btn", style:"display:grid;place-items:center;text-decoration:none;flex:1", target:"_blank", rel:"noopener",
+    href: `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("Ricaci: sorun / öneri")}&body=${encodeURIComponent("Yaşadığım sorun veya önerim:\n\n\n---\nCihaz: " + navigator.userAgent)}` }, "Sorun / Öneri bildir")) : null;
+  $app.append(hero, howto, listCard, prof, ...(fb ? [fb] : []));
 }
 function copyStored(r) {
   navigator.clipboard?.writeText(r.text).then(() => toast("Metin kopyalandı."), () => toast("Kopyalanamadı."));
