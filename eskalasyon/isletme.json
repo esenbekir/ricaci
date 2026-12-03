@@ -1,0 +1,100 @@
+{
+  "akis": "isletme",
+  "aciklama": "İşletmedeki erişilebilirlik sorunları için eskalasyon akışı. Süreler gün cinsinden, bir önceki adımın gönderim tarihinden sayılır.",
+  "adimlar": [
+    {
+      "id": "1",
+      "ad": "İlk başvuru",
+      "tetik": "baslangic",
+      "dilekceler": [
+        {
+          "alici": "belediye_zabita",
+          "sablon": "zabita_ilk",
+          "dayanak": "3071 s.K., 5378 s.K.",
+          "cevap_suresi": 30
+        },
+        {
+          "alici": "isletme",
+          "kanal": "kep",
+          "opsiyonel": false,
+          "sablon": "isletme_duzeltme_talebi",
+          "dayanak": "6701 s.K. m.17/2, TİHEK Usul ve Esaslar Yönetmeliği m.39, 5378 s.K. m.4/A",
+          "cevap_suresi": 30,
+          "not": "TİHEK ön başvuru şartı (6701 m.17/2, Yön. m.39). Belediye/zabıta başvurusu bu şartı karşılamaz. KEP yoksa bu dilekçe atlanır; TİHEK dilekçesi m.49 talebiyle gider.",
+          "kosul": "isletme_kep_adresi_varsa"
+        }
+      ]
+    },
+    {
+      "id": "1b",
+      "ad": "Eksik cevap ek süresi",
+      "tetik": "cevap_eksik",
+      "ek_sure": 30
+    },
+    {
+      "id": "1c",
+      "ad": "Olumlu cevap, yapılma süresi",
+      "tetik": "cevap_olumlu",
+      "ek_sure": 60,
+      "bitiste": "ayni_yerin_yeni_fotografini_iste"
+    },
+    {
+      "id": "2",
+      "ad": "Eskalasyon",
+      "tetik": [
+        "haksiz_ret",
+        "zimni_ret",
+        "1b_sure_doldu",
+        "1c_yapilmadi"
+      ],
+      "dilekceler": [
+        {
+          "alici": "belediye_yonetimi",
+          "sablon": "tck257_ihtar",
+          "dayanak": "TCK m.257, 3071 s.K.",
+          "cevap_suresi": 30
+        },
+        {
+          "alici": "kdk",
+          "sablon": "kdk_belediye_eylemsizlik",
+          "dayanak": "6328 s.K.",
+          "cevap_suresi": 180,
+          "son_basvuru": "idarenin cevabından/zımni retten itibaren 180 gün"
+        },
+        {
+          "alici": "tihek",
+          "sablon": "tihek_isletme_ayrimcilik",
+          "dayanak": "6701 s.K. m.4/1-f, m.17",
+          "cevap_suresi": 90,
+          "kosul": "isletme_kep_varsa: duzeltme_talebi_reddedildi_veya_30_gun_cevapsiz | isletme_kep_yoksa: dogrudan",
+          "delil": [
+            "isletme_duzeltme_talebi_gonderim_kaniti",
+            "isletme_cevabi",
+            "zabita_cevabi"
+          ],
+          "varyantlar": {
+            "kep_var": {
+              "sablon": "tihek_isletme_ayrimcilik"
+            },
+            "kep_yok": {
+              "sablon": "tihek_isletme_ayrimcilik_m49",
+              "ek_talep": "İşletmenin elektronik iletişim adresi bulunamadığından TİHEK Usul ve Esaslar Yönetmeliği m.49 uyarınca başvurunun ilgili tarafa gönderilmesi"
+            }
+          }
+        },
+        {
+          "alici": "ashb_erisilebilirlik_komisyonu",
+          "sablon": "komisyon_denetim_talebi",
+          "dayanak": "5378 s.K. geçici m.3",
+          "cevap_suresi": 30
+        }
+      ],
+      "delil": [
+        "ilk_fotograf",
+        "yeni_fotograf",
+        "adim1_dilekcesi",
+        "gelen_cevaplar"
+      ]
+    }
+  ]
+}
