@@ -1,0 +1,4 @@
+config.json
+out/
+*.p12
+*.pfx
