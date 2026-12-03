@@ -12,6 +12,16 @@
           "sablon": "zabita_ilk",
           "dayanak": "3071 s.K., 5378 s.K.",
           "cevap_suresi": 30
+        },
+        {
+          "alici": "isletme",
+          "kanal": "eposta",
+          "opsiyonel": true,
+          "sablon": "isletme_makul_duzenleme_eposta",
+          "dayanak": "5378 s.K. m.4/A",
+          "cevap_suresi": 30,
+          "kosul": "isletme_eposta_adresi_varsa",
+          "not": "Posta yok. Asıl tebliğ zabıtanın işletmeye gidişi; e-posta ek delil."
         }
       ]
     },
@@ -52,6 +62,17 @@
           "son_basvuru": "idarenin cevabından/zımni retten itibaren 180 gün"
         },
         {
+          "alici": "tihek",
+          "sablon": "tihek_isletme_ayrimcilik",
+          "dayanak": "6701 s.K. m.4/1-f, m.17",
+          "cevap_suresi": 90,
+          "kosul": "zabita_cevabi_isletmenin_bilgilendirildigini_gosteriyor_veya_eposta_gonderildi",
+          "delil": [
+            "zabita_cevabi",
+            "isletme_epostasi"
+          ]
+        },
+        {
           "alici": "ashb_erisilebilirlik_komisyonu",
           "sablon": "komisyon_denetim_talebi",
           "dayanak": "5378 s.K. geçici m.3",
@@ -65,6 +86,5 @@
         "gelen_cevaplar"
       ]
     }
-  ],
-  "v2_notu": "İşletmeye doğrudan dilekçe ve TİHEK v2'de eklenecek (posta/KEP gönderimi gerektiriyor)."
+  ]
 }
