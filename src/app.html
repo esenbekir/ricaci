@@ -24,6 +24,9 @@
   --warn-soft: #fde4e1;
   --paper: #ffffff;
   --paper-ink: #111111;
+  --band: #14246b;
+  --band-ink: #ffffff;
+  --band-muted: #c9d3ff;
   --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-doc: "IBM Plex Serif", "Times New Roman", Georgia, serif;
@@ -33,17 +36,29 @@
   --accent: #8aa6ff; --accent-ink: #0b1230; --accent-soft: #1f2a4a;
   --pave: #f5c400; --pave-ink: #2a2100;
   --ok: #5fd39a; --ok-soft: #12301f; --warn: #ff8a7a; --warn-soft: #3a1714;
-  --paper: #f7f7f5; --paper-ink: #111111; color-scheme: dark; } }
+  --paper: #f7f7f5; --paper-ink: #111111; --band: #0b1440; --band-ink: #ffffff; --band-muted: #b9c4f5; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1420; --surface: #171e2d; --ink: #e8ecf3; --muted: #9aa5b8; --line: #2a3448;
   --accent: #8aa6ff; --accent-ink: #0b1230; --accent-soft: #1f2a4a;
   --pave: #f5c400; --pave-ink: #2a2100;
   --ok: #5fd39a; --ok-soft: #12301f; --warn: #ff8a7a; --warn-soft: #3a1714;
-  --paper: #f7f7f5; --paper-ink: #111111; color-scheme: dark; }
+  --paper: #f7f7f5; --paper-ink: #111111; --band: #0b1440; --band-ink: #ffffff; --band-muted: #b9c4f5; color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-body); }
 .wrap { max-width: 620px; margin: 0 auto; padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+.band { background: var(--band); color: var(--band-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.band-in { max-width: 620px; margin: 0 auto; padding-block: 22px 18px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.band .brand b { font: 800 34px/1 var(--font-display); letter-spacing: -0.035em; color: var(--band-ink); }
+.band .tag { font: 500 14px/1.3 var(--font-body); color: var(--band-muted); }
+.paving { height: 18px; background-color: var(--pave); background-image: radial-gradient(circle, rgba(0,0,0,.28) 2.6px, transparent 3.2px); background-size: 14px 14px; background-position: 3px 2px; }
+.ico { width: 44px; height: 44px; border-radius: 12px; background: var(--pave); color: var(--pave-ink); display: grid; place-items: center; margin-bottom: 6px; }
+.ico svg { width: 26px; height: 26px; }
+.type span.ico { color: var(--pave-ink); }
+.type { position: relative; overflow: hidden; }
+.type::after { content: ""; position: absolute; right: -14px; bottom: -14px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, var(--accent-soft) 3px, transparent 3.6px) 0 0 / 11px 11px; opacity: .9; }
+.hero-q { font: 800 28px/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.hero-q em { font-style: normal; color: inherit; background: linear-gradient(transparent 84%, var(--pave) 84%); padding: 0 1px 2px; }
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; }
 .brand b { font: 800 26px/1 var(--font-display); letter-spacing: -0.02em; }
@@ -64,7 +79,7 @@ label.field { display: grid; gap: 6px; font-weight: 500; }
 input[type=text], input[type=date], input[type=tel], input[type=email], select, textarea {
   width: 100%; font: inherit; color: var(--ink); background: var(--surface); padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; min-height: 50px; }
 textarea { min-height: 120px; resize: vertical; }
-input:focus, select:focus, textarea:focus, button:focus-visible, .opt:focus-within { outline: 3px solid var(--accent); outline-offset: 1px; }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible, .opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 6px var(--pave); }
 
 .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface); }
 .opt input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
@@ -150,10 +165,14 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
+<header class="band">
+  <div class="band-in">
+    <button class="brand" id="home" type="button" aria-label="Ricaci ana sayfa"><b>Ricaci</b></button>
+    <span class="tag">Erişilebilirlik hakkını yazıya dök.</span>
+  </div>
+  <div class="paving" aria-hidden="true"></div>
+</header>
 <div class="wrap">
-  <header class="top">
-    <button class="brand" id="home" type="button"><b>Ricaci</b><span>erişilebilirlik dilekçesi</span></button>
-  </header>
   <main id="app" class="stack" aria-live="polite">
     <div class="card"><h2>Yükleniyor…</h2></div>
   </main>
@@ -210,7 +229,7 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
       ]
     },
     {
-      "id": "otobus", "title": "Otobüs", "desc": "Rampa yok/arızalı, alınmadım, anons yok",
+      "id": "otobus", "hidden": true, "title": "Otobüs", "desc": "Rampa yok/arızalı, alınmadım, anons yok",
       "subject": "{line} Hattında Yaşanan Erişilebilirlik ve Hizmet Kusuru Hakkında",
       "intro": "{date} tarihinde{placeOpt} {line} hattında seyahat etmek istedim. Ancak aşağıda saydığım sorunlar nedeniyle seyahat hakkım engellenmiştir:",
       "outro": "5378 sayılı Kanun Madde 7 uyarınca toplu taşıma araçlarının engellilerin kullanımına uygun olması zorunludur. Ayrıca Madde 4/A uyarınca engellilere yönelik makul düzenlemelerin yapılmaması ayrımcılık kapsamındadır. Sorumlu araç sürücüsü ve işletme hakkında idari işlem yapılmasını, araçtaki teknik eksikliklerin giderilmesini, {closing}",
@@ -249,7 +268,15 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
 "use strict";
 // ============ constants ============
 const DATA = JSON.parse(document.getElementById("templates").textContent);
-const TYPES = DATA.types;
+const ICONS = {
+  bina: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16"/><path d="M6 21V4h12v17"/><path d="M10 21v-6h4v6"/><path d="M9 8h2M13 8h2M9 11h2M13 11h2"/></svg>',
+  kaldirim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h8v-4h12"/><path d="M2 20h20"/><circle cx="6" cy="8" r="1"/><circle cx="16" cy="8" r="1"/></svg>',
+  rampa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18V9z"/><path d="M14 13l3-3"/></svg>',
+  otobus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M7 21v-3M17 21v-3"/></svg>',
+  diger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+};
+function icon(id) { const el = h("span", { class:"ico", "aria-hidden":"true" }); el.innerHTML = ICONS[id] || ""; return el; } // static SVG markup from this file only
+const TYPES = DATA.types.filter(t => !t.hidden); // bus is hidden until it is split into vehicle vs driver petitions
 const PROVINCES = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Şırnak","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
 const METRO = new Set(["Adana","Ankara","Antalya","Aydın","Balıkesir","Bursa","Denizli","Diyarbakır","Erzurum","Eskişehir","Gaziantep","Hatay","İstanbul","İzmir","Kahramanmaraş","Kayseri","Kocaeli","Konya","Malatya","Manisa","Mardin","Mersin","Muğla","Ordu","Sakarya","Samsun","Şanlıurfa","Tekirdağ","Trabzon","Van"]);
 const TRANSIT = { "Ankara":"EGO GENEL MÜDÜRLÜĞÜNE", "İstanbul":"İETT GENEL MÜDÜRLÜĞÜNE", "İzmir":"ESHOT GENEL MÜDÜRLÜĞÜNE" };
@@ -393,9 +420,9 @@ function textInput(id, value, onInput, attrs = {}) {
 const VIEWS = {
   type() {
     const grid = h("div", { class:"types" }, TYPES.map(t => h("button", {
-      type:"button", class:"type" + (S.type === t.id ? " on" : "") + (t.id === "diger" ? " wide" : ""),
+      type:"button", class:"type" + (S.type === t.id ? " on" : "") + (t.id === "diger" && TYPES.length % 2 ? " wide" : ""),
       onclick: () => { if (S.type !== t.id) { S.type = t.id; S.picked = new Set(); S.toTouched = false; dirty(); } go(1); }
-    }, h("b", {}, t.title), h("span", {}, t.desc))));
+    }, icon(t.id), h("b", {}, t.title), h("span", {}, t.desc))));
     const card = h("div", { class:"card" }, h("h2", {}, "Sorun ne ile ilgili?"), grid,
       h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: exitFlow }, "Vazgeç")));
     return card;
@@ -489,7 +516,7 @@ const VIEWS = {
       p.introText ? h("div", {}, h("span", {}, "Engel durumu" + (p.introOn ? "" : " (kapalı)")), h("b", {}, p.introText)) : null,
       reportPages.length ? h("div", {}, h("span", {}, "Rapor"), h("b", {}, `${reportPages.length} sayfa, EK olarak eklenecek` + (p.introOn ? "" : " (kapalı)"))) : null);
     return qcard("Bilgileriniz", "Bu telefonda kayıtlı, başka yere gönderilmez.",
-      h("div", { class:"stack" }, kv, h("div", {}, h("button", { type:"button", class:"link", onclick: () => { S.editProfile = true; render(); } }, "Bilgilerimi düzenle"))),
+      h("div", { class:"stack" }, kv, h("div", {}, h("button", { type:"button", class:"btn grow", style:"width:100%", onclick: () => { const back = S; renderProfileEditor(back); } }, "Bilgilerimi düzenle"))),
       { next:"Doğru, devam" });
   },
   intro() {
@@ -525,8 +552,9 @@ function introSentence(p) {
   if (dev) return `Engelli bir birey olarak ${dev} kullanmaktayım.`;
   return "";
 }
-const leadText = () => (S.p.introOn && (S.p.introText || "").trim()) || "";
-const useReport = () => !!(S.p.introOn && reportPages.length);
+const leadOn = () => S.leadOn ?? !!S.p.introOn, reportOn = () => S.reportOn ?? !!S.p.introOn;
+const leadText = () => (leadOn() && (S.p.introText || "").trim()) || "";
+const useReport = () => !!(reportOn() && reportPages.length);
 const idb = (() => {
   let dbp;
   const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("ricaci", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
@@ -762,6 +790,15 @@ function shrink(file) {
 }
 
 // ============ document model ============
+// Singular wording when a petition lists only one problem.
+const SINGULAR = [
+  ["şu sorunları tespit ettim:", "şu sorunu tespit ettim:"],
+  ["Tespit edilen teknik ihlaller:", "Tespit edilen teknik ihlal:"],
+  ["aşağıda saydığım sorunlar nedeniyle", "aşağıda belirttiğim sorun nedeniyle"],
+  ["Yukarıda belirtilen hususlar,", "Yukarıda belirtilen husus,"],
+  ["mevzuata aykırı hususların", "mevzuata aykırı hususun"],
+];
+const singularize = text => SINGULAR.reduce((t, [a, b]) => t.split(a).join(b), text);
 function buildDoc() {
   if (S.kind === "followup") {
     const prev = history.find(x => x.id === S.parentId) || {};
@@ -775,7 +812,8 @@ function buildDoc() {
                  placeOpt: S.place.trim() ? `, ${S.place.trim()} mevkiinde` : "", closing: DATA.closing };
   const items = [...S.picked].sort((a, b) => a - b).map(i => t.violations[i][2]);
   const loc = S.gps ? `Tespit konumu (fotoğrafın GPS verisi): ${S.gps.lat.toFixed(6)}, ${S.gps.lon.toFixed(6)} – ${mapsUrl(S.gps)}` : "";
-  return { to: S.to.trim(), subject: fill(t.subject, vars), intro: withTime(fill(t.intro, vars), vars.date), items, extra: S.story.trim(), loc, outro: fill(t.outro, vars), title: fill(t.subject, vars) };
+  const one = items.length <= 1, sg = x => one ? singularize(x) : x;
+  return { to: S.to.trim(), subject: fill(t.subject, vars), intro: sg(withTime(fill(t.intro, vars), vars.date)), items, extra: S.story.trim(), loc, outro: sg(fill(t.outro, vars)), title: fill(t.subject, vars) };
 }
 function signLines() {
   const p = S.p;
@@ -796,7 +834,7 @@ const ekLines = () => attachments().map((a, i) => `EK-${i + 1}: ${a.label}` + (a
 function plainText(doc) {
   const out = [fmtDate(todayISO()), "", doc.to, "", "KONU: " + doc.subject, ""];
   if (leadText()) out.push(leadText() + " " + doc.intro, ""); else out.push(doc.intro, "");
-  doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
+  if (doc.items.length === 1) out.push(doc.items[0]); else doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
   if (doc.items.length) out.push("");
   if (doc.extra) out.push(doc.extra, "");
   if (doc.loc) out.push(doc.loc, "");
@@ -816,7 +854,7 @@ function renderPreview() {
     h("div", { class:"to", ...ed("to") }, d.to),
     h("p", {}, h("b", {}, "KONU: "), h("span", ed("subject"), d.subject)),
     h("p", {}, leadText() ? h("span", {}, leadText() + " ") : null, h("span", ed("intro"), d.intro)),
-    d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
+    d.items.length === 1 ? h("p", ed("items", 0), d.items[0]) : d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
     d.extra || editing ? h("p", ed("extra"), d.extra) : null,
     d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere" }, d.loc) : null,
     h("p", ed("outro"), d.outro),
@@ -839,15 +877,20 @@ function renderPreview() {
   return h("div", { class:"stack" },
     h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { editing = false; go(-1); } }, "Geri"), h("h2", { style:"align-self:center" }, "Dilekçeniz hazır")),
     editing ? h("p", { class:"editing-note" }, "Kesikli çizgili alanlara dokunup düzenleyin. Kişisel bilgiler için Geri'ye gidin.") : null,
+    S.p.introText || reportPages.length ? h("div", { class:"card", style:"gap:10px" }, h("h3", {}, "Bu dilekçede"),
+      S.p.introText ? toggleRow("leadOn", "Başlangıç cümlesini ekle", S.p.introText, leadOn(), v => { S.leadOn = v; render(); }) : null,
+      reportPages.length ? toggleRow("reportOn", "Engelli raporunu EK olarak ekle", `${reportPages.length} sayfa`, reportOn(), v => { S.reportOn = v; render(); }) : null) : null,
     h("div", { class:"sheet-wrap" }, sheet),
     h("div", {}, editBtn),
-    S.p.introText || reportPages.length ? h("label", { class:"opt" + (S.p.introOn ? " on" : ""), for:"leadOn" },
-      h("input", { type:"checkbox", id:"leadOn", checked: S.p.introOn || null, onchange: e => { S.p.introOn = e.target.checked; if (profile) { profile.introOn = S.p.introOn; store.set(LS_PROFILE, profile); } render(); } }),
-      h("div", {}, h("div", { class:"t" }, "Engel durumumu ve raporumu ekle"), h("div", { class:"d" }, [S.p.introText ? "baştaki cümle" : null, reportPages.length ? `rapor (${reportPages.length} sayfa)` : null].filter(Boolean).join(" + ")))) : null,
     h("div", { class:"nav" }, copyBtn, pdfBtn),
     sentBox);
 }
 
+function toggleRow(id, title, desc, checked, onChange) {
+  return h("label", { class:"opt" + (checked ? " on" : ""), for: id },
+    h("input", { type:"checkbox", id, checked: checked || null, onchange: e => onChange(e.target.checked) }),
+    h("div", { style:"min-width:0" }, h("div", { class:"t" }, title), h("div", { class:"d", style:"overflow-wrap:anywhere" }, desc)));
+}
 async function copyText(text) {
   saveDraft();
   try { await navigator.clipboard.writeText(text); toast("Metin kopyalandı. CİMER'de açıklama alanına yapıştırın."); }
@@ -883,7 +926,8 @@ function pdfDefinition(doc) {
     { text: [{ text: "KONU: ", bold: true }, doc.subject], margin: [0, 0, 0, 12] },
     { text: (leadText() ? leadText() + " " : "") + doc.intro, margin: [0, 0, 0, 10] },
   ];
-  if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
+  if (doc.items.length === 1) content.push({ text: doc.items[0], margin: [0, 0, 0, 10] });
+  else if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
   if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, 10] });
   if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 0, 0, 10] });
   content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
@@ -932,9 +976,9 @@ function renderHome() {
   $app.replaceChildren();
   const start = (type) => { newFlow(); if (type) { S.type = type; S.step = 1; } render(); window.scrollTo({ top: 0 }); };
   const hero = h("section", { class:"card" },
-    h("h2", {}, "Erişilemeyen bir yer mi gördünüz?"),
+    h("h2", { class:"hero-q" }, "Giremediğin bir yer mi var? ", h("em", {}, "Yaz, gönder."), ""),
     h("p", { class:"muted" }, "Birkaç soruya cevap verin, ilgili TS 9111 ve 5378 sayılı Kanun maddeleriyle hazırlanmış dilekçeniz PDF olarak hazır olsun."),
-    h("div", { class:"types" }, TYPES.map(t => h("button", { type:"button", class:"type" + (t.id === "diger" ? " wide" : ""), onclick: () => start(t.id) }, h("b", {}, t.title), h("span", {}, t.desc)))));
+    h("div", { class:"types" }, TYPES.map(t => h("button", { type:"button", class:"type" + (t.id === "diger" && TYPES.length % 2 ? " wide" : ""), onclick: () => start(t.id) }, icon(t.id), h("b", {}, t.title), h("span", {}, t.desc)))));
 
   const listCard = h("section", { class:"card" }, h("h3", {}, "Dilekçelerim"));
   if (!history.length) listCard.append(h("p", { class:"muted" }, "Hazırladığınız dilekçeler burada görünür. Gönderdiğinizi işaretlerseniz 30 günlük cevap süresini sayar, süre dolunca tek dokunuşla takip dilekçesi hazırlar."));
@@ -965,9 +1009,9 @@ function renderHome() {
       if (del.dataset.armed) { store.del(LS_PROFILE); idb.del("report"); reportPages = []; profile = null; render(); }
       else { del.dataset.armed = "1"; del.textContent = "Bilgilerim silinsin mi? Tekrar dokunun"; }
     } }, "Bilgilerimi sil");
-    prof.append(h("div", { class:"acts", style:"display:flex;gap:16px;flex-wrap:wrap" },
-      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); S.editProfile = true; renderProfileEditor(); } }, "Düzenle"),
-      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); renderIntroEditor(); } }, "Engel durumu ve rapor"), del));
+    if (profile.introText) prof.append(h("p", { class:"muted" }, "Başlangıç cümlesi: " + profile.introText + (profile.introOn ? "" : " (kapalı)")));
+    if (reportPages.length) prof.append(h("p", { class:"muted" }, `Engelli raporu: ${reportPages.length} sayfa`));
+    prof.append(h("div", { class:"nav" }, h("button", { class:"btn primary", type:"button", onclick: () => { newFlow("profileOnly"); renderProfileEditor(); } }, "Bilgilerimi düzenle")), h("div", {}, del));
   } else prof.append(h("p", { class:"muted" }, "İlk dilekçede adınızı, TC numaranızı ve adresinizi bir kez sorarız. Sadece bu telefonda saklanır."));
 
   $app.append(hero, listCard, prof);
@@ -980,7 +1024,9 @@ function renderIntroEditor() {
     h("h2", {}, "Engel durumu ve rapor"), h("p", { class:"muted" }, "Bu telefonda saklanır, hiçbir sunucuya gönderilmez."), introEditor(),
     h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { S = null; render(); } }, "Vazgeç"), h("button", { class:"btn primary", type:"submit" }, "Kaydet"))));
 }
-function renderProfileEditor() {
+function renderProfileEditor(returnTo) {
+  if (returnTo) S = { ...returnTo, p: { ...returnTo.p } }; else newFlow("profileOnly");
+  const done = () => { if (returnTo) { S = returnTo; S.p = { ...S.p, ...profile }; dirty(); } else S = null; render(); window.scrollTo({ top: 0 }); };
   $app.replaceChildren();
   const fields = PERSONAL.map(f => h("label", { class:"field" }, f.label + (f.optional ? " (isteğe bağlı)" : ""),
     textInput("pe_" + f.key, profile?.[f.key], v => { S.p[f.key] = v.trim(); }, { long: f.long, type: f.type })));
@@ -992,9 +1038,11 @@ function renderProfileEditor() {
       if (!v && !f.optional) return err.textContent = `${f.label} gerekli.`;
       if (v && f.check) { const r = f.check(v); if (r !== true) return err.textContent = r; }
     }
-    profile = { ...profile, ...S.p }; store.set(LS_PROFILE, profile); toast("Bilgileriniz kaydedildi."); S = null; render();
-  } }, h("h2", {}, "Bilgilerim"), ...fields, err,
-    h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { S = null; render(); } }, "Vazgeç"), h("button", { class:"btn primary", type:"submit" }, "Kaydet"))));
+    profile = { ...profile, ...S.p }; store.set(LS_PROFILE, profile); toast("Bilgileriniz kaydedildi."); done();
+  } }, h("h2", {}, "Bilgilerim"), h("p", { class:"muted" }, "Bu telefonda saklanır, hiçbir sunucuya gönderilmez."), ...fields,
+    h("h3", { style:"margin-top:8px" }, "Engel durumu ve rapor (isteğe bağlı)"), introEditor(), err,
+    h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { if (returnTo) S = returnTo; else S = null; render(); } }, "Vazgeç"), h("button", { class:"btn primary", type:"submit" }, "Kaydet"))));
+  window.scrollTo({ top: 0 });
 }
 
 document.getElementById("home").addEventListener("click", () => { S = null; editing = false; render(); window.scrollTo({ top: 0 }); });
