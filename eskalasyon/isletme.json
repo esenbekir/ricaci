@@ -7,8 +7,12 @@
       "ad": "İlk başvuru",
       "tetik": "baslangic",
       "dilekceler": [
-        { "alici": "belediye_zabita", "sablon": "zabita_ilk", "dayanak": "3071 s.K., 5378 s.K.", "cevap_suresi": 30 },
-        { "alici": "isletme", "sablon": "isletme_makul_duzenleme", "dayanak": "5378 s.K. m.4/A, 6701 s.K. m.4/1-f", "cevap_suresi": 30, "not": "Yasal süre yok; TİHEK için talep-ret delili." }
+        {
+          "alici": "belediye_zabita",
+          "sablon": "zabita_ilk",
+          "dayanak": "3071 s.K., 5378 s.K.",
+          "cevap_suresi": 30
+        }
       ]
     },
     {
@@ -27,14 +31,40 @@
     {
       "id": "2",
       "ad": "Eskalasyon",
-      "tetik": ["haksiz_ret", "zimni_ret", "1b_sure_doldu", "1c_yapilmadi"],
-      "dilekceler": [
-        { "alici": "belediye_yonetimi", "sablon": "tck257_ihtar", "dayanak": "TCK m.257, 3071 s.K.", "cevap_suresi": 30 },
-        { "alici": "kdk", "sablon": "kdk_belediye_eylemsizlik", "dayanak": "6328 s.K.", "cevap_suresi": 180, "son_basvuru": "idarenin cevabından/zımni retten itibaren 180 gün" },
-        { "alici": "tihek", "sablon": "tihek_isletme_ayrimcilik", "dayanak": "6701 s.K. m.4/1-f, m.17", "cevap_suresi": 90, "kosul": "isletme_reddetti_veya_sessiz" },
-        { "alici": "ashb_erisilebilirlik_komisyonu", "sablon": "komisyon_denetim_talebi", "dayanak": "5378 s.K. geçici m.3", "cevap_suresi": 30 }
+      "tetik": [
+        "haksiz_ret",
+        "zimni_ret",
+        "1b_sure_doldu",
+        "1c_yapilmadi"
       ],
-      "delil": ["ilk_fotograf", "yeni_fotograf", "adim1_dilekceleri", "gelen_cevaplar"]
+      "dilekceler": [
+        {
+          "alici": "belediye_yonetimi",
+          "sablon": "tck257_ihtar",
+          "dayanak": "TCK m.257, 3071 s.K.",
+          "cevap_suresi": 30
+        },
+        {
+          "alici": "kdk",
+          "sablon": "kdk_belediye_eylemsizlik",
+          "dayanak": "6328 s.K.",
+          "cevap_suresi": 180,
+          "son_basvuru": "idarenin cevabından/zımni retten itibaren 180 gün"
+        },
+        {
+          "alici": "ashb_erisilebilirlik_komisyonu",
+          "sablon": "komisyon_denetim_talebi",
+          "dayanak": "5378 s.K. geçici m.3",
+          "cevap_suresi": 30
+        }
+      ],
+      "delil": [
+        "ilk_fotograf",
+        "yeni_fotograf",
+        "adim1_dilekcesi",
+        "gelen_cevaplar"
+      ]
     }
-  ]
+  ],
+  "v2_notu": "İşletmeye doğrudan dilekçe ve TİHEK v2'de eklenecek (posta/KEP gönderimi gerektiriyor)."
 }
