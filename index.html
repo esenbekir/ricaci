@@ -425,7 +425,7 @@ const VIEWS = {
   photos() {
     const input = h("input", { type:"file", id:"photo", accept:"image/*", multiple: true, hidden: true, onchange: async e => {
       for (const f of e.target.files) {
-        if (!S.meta) await readMeta(f);
+        if (!S.meta?.date && !S.meta?.gps) await readMeta(f); // keep trying until one photo carries date/GPS
         try { S.photos.push(await shrink(f)); } catch { toast("Bir fotoğraf okunamadı."); }
       }
       dirty(); render();
@@ -519,12 +519,20 @@ function stepPersonal(f) {
 // ============ photo metadata (EXIF) ============
 const withTime = (text, dateStr) => S.time ? text.replace(`${dateStr} tarihinde`, `${dateStr} tarihinde saat ${S.time} sularında`) : text;
 const mapsUrl = g => `https://maps.google.com/?q=${g.lat.toFixed(6)},${g.lon.toFixed(6)}`;
+// Looks for an EXIF block in the raw bytes the browser handed us (JPEG APP1 "Exif", or "Exif" anywhere in HEIC).
+async function hasExifBlock(file) {
+  try {
+    const b = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+    for (let i = 0; i < b.length - 6; i++) if (b[i] === 0x45 && b[i + 1] === 0x78 && b[i + 2] === 0x69 && b[i + 3] === 0x66 && b[i + 4] === 0 && b[i + 5] === 0) return true;
+  } catch {}
+  return false;
+}
 async function readMeta(file) {
-  if (!window.exifr) return;
+  if (!window.exifr) { S.meta = { date: null, gps: null, type: file.type || "", size: file.size, noLib: true }; return; }
   try {
     const m = await exifr.parse(file, { tiff: true, exif: true, gps: true, ifd1: false, interop: false, xmp: false, icc: false, iptc: false, jfif: false, ihdr: false });
     const dt = m?.DateTimeOriginal || m?.CreateDate;
-    const meta = { date: null, gps: null };
+    const meta = { date: null, gps: null, type: file.type || "", size: file.size, exif: await hasExifBlock(file) };
     if (dt instanceof Date && !isNaN(dt)) {
       const iso = new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString();
       meta.date = iso.slice(0, 10); meta.time = iso.slice(11, 16);
@@ -532,7 +540,7 @@ async function readMeta(file) {
     }
     if (Number.isFinite(m?.latitude) && Number.isFinite(m?.longitude) && (m.latitude || m.longitude)) { S.gps = meta.gps = { lat: m.latitude, lon: m.longitude }; reverseGeocode(S.gps); }
     S.meta = meta;
-  } catch { S.meta = { date: null, gps: null }; }
+  } catch (e) { S.meta = { date: null, gps: null, type: file.type || "", size: file.size, exif: await hasExifBlock(file), err: String(e?.message || e).slice(0, 80) }; }
 }
 function metaNote() {
   if (!S.photos.length || !S.meta) return null;
@@ -542,7 +550,11 @@ function metaNote() {
   if (S.geo) bits.push(`adres (${[S.geo.ilce, S.geo.il].filter(Boolean).join(", ")})`);
   return bits.length
     ? h("div", { class:"note" }, `Fotoğraftan alındı: ${bits.join(", ")}. Sonraki adımlarda kontrol edebilirsiniz.`)
-    : h("div", { class:"note" }, "Bu fotoğrafta tarih veya konum bilgisi yok. Telefonun kamerasında konum açık değilse ya da fotoğraf WhatsApp gibi bir uygulamadan geldiyse bu bilgiler silinmiş olur.");
+    : h("div", { class:"note" }, (m.type && !/jpe?g|hei[cf]/i.test(m.type)
+        ? `Bu dosya ${m.type.replace("image/", "").toUpperCase()} formatında; ekran görüntüsü veya kaydedilmiş bir kopya olabilir, bu yüzden tarih ve konum bilgisi taşımıyor.`
+        : "Bu fotoğrafta tarih veya konum bilgisi yok.")
+      + " Fotoğraf WhatsApp gibi bir uygulamadan geldiyse ya da kamerada konum kapalıysa bu bilgiler silinmiş olur. iPhone'da galeriden seçerken üstteki Seçenekler'den Konum'u açın. En garantisi uygulamanın kendi kamerası.",
+      h("br"), h("small", { class:"muted" }, `Teknik: ${m.type || "tür yok"}, ${Math.round((m.size || 0) / 1024)} KB, ${m.noLib ? "okuyucu yüklenmedi" : m.exif ? "EXIF bloğu var ama okunamadı" + (m.err ? " (" + m.err + ")" : "") : "dosyada EXIF bloğu yok (telefon/uygulama silmiş)"}`));
 }
 
 // ============ in-app camera + reverse geocoding (work on the standalone site; the Claude viewer blocks camera, location and outside requests) ============
