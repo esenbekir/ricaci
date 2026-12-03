@@ -12,7 +12,13 @@ Erişilebilirlik dilekçesi oluşturucu. Telefonda birkaç soruya cevap verilir;
 
 ## Yapı
 - `src/app.html`: uygulamanın tamamı (şablon metinleri en üstteki `<script id="templates">` JSON bloğunda)
-- `build.sh`: `src/app.html` → `index.html` (GitHub Pages için tam HTML)
-- `sw.js`, `manifest.webmanifest`: çevrimdışı çalışma ve telefona kurulum
+- `src/sw.js`, `src/manifest.webmanifest`, ikonlar: çevrimdışı çalışma ve telefona kurulum
+- `src/geo.json`: il/ilçe sınırları (çevrimdışı konum → il/ilçe)
+- `build.sh`: `src/` → `public/` (yayınlanan site). Değişiklikten sonra `./build.sh`, sonra commit.
+- `kep/`: kişisel KEP gönderici (ayrı README)
 
-Şablon değiştirince: `./build.sh`, sonra commit.
+## Yayın (Cloudflare Pages)
+Production branch `main`, build command boş, output directory `public`. `main`'e her push otomatik yayınlanır.
+
+## Konum verisi
+`geo.json`: il/ilçe sınırları © OpenStreetMap katkıcıları (ODbL), geoBoundaries üzerinden. Yeniden üretmek için: `python tools/build_geo.py adm1.geojson adm2.geojson geo.json`.
