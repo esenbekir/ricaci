@@ -16,3 +16,6 @@ Erişilebilirlik dilekçesi oluşturucu. Telefonda birkaç soruya cevap verilir;
 - `sw.js`, `manifest.webmanifest`: çevrimdışı çalışma ve telefona kurulum
 
 Şablon değiştirince: `./build.sh`, sonra commit.
+
+## Konum verisi
+`geo.json`: il/ilçe sınırları © OpenStreetMap katkıcıları (ODbL), geoBoundaries üzerinden. Yeniden üretmek için: `python tools/build_geo.py adm1.geojson adm2.geojson geo.json`.

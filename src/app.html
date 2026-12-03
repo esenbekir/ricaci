@@ -433,12 +433,12 @@ const VIEWS = {
       { next: S.photos.length ? "Devam" : "Fotoğrafsız devam" });
   },
   il() {
-    const sel = h("select", { id:"il", onchange: e => { S.il = e.target.value; S.toTouched = false; dirty(); } },
+    const sel = h("select", { id:"il", onchange: e => { S.il = e.target.value; S.ilTouched = true; S.toTouched = false; dirty(); } },
       h("option", { value:"" }, "İl seçin"), PROVINCES.map(p => h("option", { value:p, selected: S.il === p || null }, p)));
-    return qcard("Hangi ilde?", null, sel, { validate: () => !!S.il || "Bir il seçin." });
+    return qcard("Hangi ilde?", S.geo?.il ? "Fotoğrafın konumundan bulundu." : null, sel, { validate: () => !!S.il || "Bir il seçin." });
   },
   ilce() {
-    return qcard("Hangi ilçede?", "Örn. Çankaya, Kadıköy, Melikgazi", textInput("ilce", S.ilce, v => { S.ilce = v; S.toTouched = false; dirty(); }),
+    return qcard("Hangi ilçede?", S.geo?.ilce ? "Fotoğrafın konumundan bulundu, gerekirse düzeltin." : "Örn. Çankaya, Kadıköy, Melikgazi", textInput("ilce", S.ilce, v => { S.ilce = v; S.ilceTouched = true; S.toTouched = false; dirty(); }),
       { validate: () => !!S.ilce.trim() || "İlçeyi yazın." });
   },
   place() {
@@ -530,7 +530,7 @@ async function readMeta(file) {
       meta.date = iso.slice(0, 10); meta.time = iso.slice(11, 16);
       if (!S.dateTouched && meta.date <= todayISO()) { S.date = meta.date; S.time = meta.time; }
     }
-    if (Number.isFinite(m?.latitude) && Number.isFinite(m?.longitude) && (m.latitude || m.longitude)) { S.gps = meta.gps = { lat: m.latitude, lon: m.longitude }; reverseGeocode(S.gps); }
+    if (Number.isFinite(m?.latitude) && Number.isFinite(m?.longitude) && (m.latitude || m.longitude)) { S.gps = meta.gps = { lat: m.latitude, lon: m.longitude }; applyLocation(S.gps); }
     S.meta = meta;
   } catch (e) { S.meta = { date: null, gps: null, type: file.type || "", size: file.size, exif: await hasExifBlock(file), err: String(e?.message || e).slice(0, 80) }; }
 }
@@ -539,7 +539,7 @@ function metaNote() {
   const m = S.meta, bits = [];
   if (m.date) bits.push(`tarih ${fmtDate(m.date)} ${m.time}`);
   if (m.gps) bits.push("GPS konumu");
-  if (S.geo) bits.push(`adres (${[S.geo.ilce, S.geo.il].filter(Boolean).join(", ")})`);
+  if (S.geo) bits.push(`il/ilçe (${[S.geo.ilce, S.geo.il].filter(Boolean).join(", ")})`);
   return bits.length
     ? h("div", { class:"note" }, `Fotoğraftan alındı: ${bits.join(", ")}. Sonraki adımlarda kontrol edebilirsiniz.`)
     : h("div", { class:"note" }, (m.type && !/jpe?g|hei[cf]/i.test(m.type)
@@ -552,6 +552,51 @@ function metaNote() {
 // ============ in-app camera + reverse geocoding (work on the standalone site; the Claude viewer blocks camera, location and outside requests) ============
 const CAN_CAM = window.top === window && !!navigator.mediaDevices?.getUserMedia && "geolocation" in navigator && window.isSecureContext;
 const normTR = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/\s+(ilçesi|ili|merkez)$/u, "").trim();
+// Offline province/district lookup from geo.json (OSM boundaries, simplified). Works everywhere, no network service.
+let GEO = null;
+async function loadGeo() {
+  if (GEO !== null) return GEO;
+  try {
+    const raw = await (await fetch("geo.json")).json();
+    const prep = list => list.map(([name, rings]) => rings.map(r => {
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, a = 0;
+      for (let i = 0; i < r.length; i += 2) { const x = r[i], y = r[i + 1]; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+        const j = (i + 2) % r.length; a += x * r[j + 1] - r[j] * y; }
+      return { name, r, minX, minY, maxX, maxY, area: Math.abs(a / 2) };
+    })).flat();
+    GEO = { p: prep(raw.p), d: prep(raw.d) };
+  } catch { GEO = false; }
+  return GEO;
+}
+function inRing(x, y, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const smallestHit = (list, x, y) => list.filter(s => x >= s.minX && x <= s.maxX && y >= s.minY && y <= s.maxY && inRing(x, y, s.r)).sort((a, b) => a.area - b.area)[0]?.name || null;
+const foldTR = s => normTR(s).replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
+async function offlineLocate(g) {
+  const geo = await loadGeo(); if (!geo) return null;
+  const pName = smallestHit(geo.p, g.lon, g.lat), dName = smallestHit(geo.d, g.lon, g.lat);
+  const il = pName ? PROVINCES.find(p => foldTR(p) === foldTR(pName)) || null : null;
+  const ilce = dName ? (/\smerkezi?$/iu.test(dName) ? "Merkez" : dName) : null;
+  return il || ilce ? { il, ilce } : null;
+}
+// Fills il / ilçe offline first, then the street address online where the page may reach the map service.
+async function applyLocation(g) {
+  const off = await offlineLocate(g);
+  if (off) {
+    S.geo = { il: off.il, ilce: off.ilce, place: S.geo?.place || "" };
+    if (off.il && !S.ilTouched) S.il = off.il;
+    if (off.ilce && !S.ilceTouched) S.ilce = off.ilce;
+    S.toTouched = false; dirty();
+    if (steps()[S.step] === "photos") render();
+  }
+  reverseGeocode(g);
+}
 async function reverseGeocode(g) {
   if (window.top !== window) return; // blocked inside the viewer
   try {
@@ -563,7 +608,7 @@ async function reverseGeocode(g) {
     const mah = a.neighbourhood || a.suburb || a.quarter || "";
     const street = [a.road, a.house_number ? "No:" + a.house_number : ""].filter(Boolean).join(" ");
     const place = [mah ? (/mah/i.test(mah) ? mah : mah + " Mah.") : "", street].filter(Boolean).join(", ");
-    S.geo = { il, ilce: ilce.replace(/ İlçesi$/u, ""), place };
+    S.geo = { il: S.geo?.il || il, ilce: S.geo?.ilce || ilce.replace(/ İlçesi$/u, ""), place };
     if (il && !S.il) S.il = il;
     if (S.geo.ilce && !S.ilce.trim()) S.ilce = S.geo.ilce;
     if (place && !S.place.trim()) S.place = place;
@@ -608,7 +653,7 @@ async function openCamera() {
     g.fillText(stamp, pad, c.height - pad - fs / 2, c.width - pad * 2);
     S.photos.push(c.toDataURL("image/jpeg", 0.85));
     if (!S.dateTouched) { S.date = iso.slice(0, 10); S.time = iso.slice(11, 16); }
-    if (fix && !S.gps) { S.gps = { lat: fix.lat, lon: fix.lon }; reverseGeocode(S.gps); }
+    if (fix && !S.gps) { S.gps = { lat: fix.lat, lon: fix.lon }; applyLocation(S.gps); }
     if (!S.meta?.date && !S.meta?.gps) S.meta = { date: iso.slice(0, 10), time: iso.slice(11, 16), gps: fix ? S.gps : null, cam: true };
     count.textContent = `${S.photos.length} fotoğraf`;
     ui.animate?.([{ opacity: .3 }, { opacity: 1 }], { duration: 180 });
