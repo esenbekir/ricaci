@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers Builds: serve the static site in public/ (no Worker script).
+  "name": "ricaci",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": "./public" }
+}

@@ -1,5 +1,5 @@
 // Offline cache: app shell + libraries. Bump VERSION on each release.
-const VERSION = "ricaci-v4";
+const VERSION = "ricaci-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./geo.json",
   "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js",
