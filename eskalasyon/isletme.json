@@ -15,15 +15,13 @@
         },
         {
           "alici": "isletme",
-          "kanal": [
-            "kep",
-            "eposta"
-          ],
+          "kanal": "kep",
           "opsiyonel": false,
           "sablon": "isletme_duzeltme_talebi",
           "dayanak": "6701 s.K. m.17/2, TİHEK Usul ve Esaslar Yönetmeliği m.39, 5378 s.K. m.4/A",
           "cevap_suresi": 30,
-          "not": "TİHEK ön başvuru şartı: düzeltme talebi doğrudan işletmeye yapılmalı. Belediye/zabıta başvurusu bu şartı karşılamaz (Route dosyası, 21.09.2026 vekil görüşü). Şirketin KEP adresi varsa KEP, yoksa ticari e-posta; gönderim kanıtı saklanır."
+          "not": "TİHEK ön başvuru şartı (6701 m.17/2, Yön. m.39). Belediye/zabıta başvurusu bu şartı karşılamaz. KEP yoksa bu dilekçe atlanır; TİHEK dilekçesi m.49 talebiyle gider.",
+          "kosul": "isletme_kep_adresi_varsa"
         }
       ]
     },
@@ -68,12 +66,21 @@
           "sablon": "tihek_isletme_ayrimcilik",
           "dayanak": "6701 s.K. m.4/1-f, m.17",
           "cevap_suresi": 90,
-          "kosul": "isletme_duzeltme_talebi_reddedildi_veya_30_gun_cevapsiz",
+          "kosul": "isletme_kep_varsa: duzeltme_talebi_reddedildi_veya_30_gun_cevapsiz | isletme_kep_yoksa: dogrudan",
           "delil": [
             "isletme_duzeltme_talebi_gonderim_kaniti",
             "isletme_cevabi",
             "zabita_cevabi"
-          ]
+          ],
+          "varyantlar": {
+            "kep_var": {
+              "sablon": "tihek_isletme_ayrimcilik"
+            },
+            "kep_yok": {
+              "sablon": "tihek_isletme_ayrimcilik_m49",
+              "ek_talep": "İşletmenin elektronik iletişim adresi bulunamadığından TİHEK Usul ve Esaslar Yönetmeliği m.49 uyarınca başvurunun ilgili tarafa gönderilmesi"
+            }
+          }
         },
         {
           "alici": "ashb_erisilebilirlik_komisyonu",
