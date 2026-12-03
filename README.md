@@ -8,13 +8,15 @@ Erişilebilirlik dilekçesi oluşturucu. Telefonda birkaç soruya cevap verilir;
 - Fotoğraf EXIF'inden tarih/saat/konum okuma, konumdan adres doldurma (OpenStreetMap Nominatim)
 - 81 il, kuruma göre otomatik alıcı önerisi
 - Dilekçelerim: 30 günlük cevap süresi sayacı, tek dokunuşla 3071 md. 7 takip dilekçesi
-- Kişisel bilgiler yalnızca cihazda (localStorage) tutulur, sunucu yok
+- Kişisel bilgiler yalnızca cihazda (localStorage) tutulur
+- Herkese açık sayaç: her dilekçe ilk PDF/kopyalamada +1 sayılır; sunucuya yalnızca tür ve il gider (`worker/index.js`, D1)
 
 ## Yapı
 - `src/app.html`: uygulamanın tamamı (şablon metinleri en üstteki `<script id="templates">` JSON bloğunda)
 - `src/sw.js`, `src/manifest.webmanifest`, ikonlar: çevrimdışı çalışma ve telefona kurulum
 - `src/geo.json`: il/ilçe sınırları (çevrimdışı konum → il/ilçe)
 - `build.sh`: `src/` → `public/` (yayınlanan site). Değişiklikten sonra `./build.sh`, sonra commit.
+- `worker/index.js`: `/api/count` sayaç uç noktası (GET toplam, POST +1). Diğer her şey statik site.
 - `kep/`: kişisel KEP gönderici (ayrı README)
 
 ## Yayın (Cloudflare Pages)

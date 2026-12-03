@@ -61,6 +61,7 @@ p { margin: 0; }
 .pave > i { display: block; height: 100%; background-color: var(--pave);
   background-image: radial-gradient(circle, rgba(0,0,0,.22) 1.6px, transparent 2px); background-size: 8px 8px; background-position: 2px 2px; transition: width .25s ease; }
 
+.counter { margin: 0; font-weight: 600; color: var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
 .stack { display: grid; gap: 10px; }
 label.field { display: grid; gap: 6px; font-weight: 500; }
@@ -883,7 +884,7 @@ function toggleRow(id, title, desc, checked, onChange) {
     h("div", { style:"min-width:0" }, h("div", { class:"t" }, title), h("div", { class:"d", style:"overflow-wrap:anywhere" }, desc)));
 }
 async function copyText(text) {
-  saveDraft();
+  saveDraft(); countOnce();
   try { await navigator.clipboard.writeText(text); toast("Metin kopyalandı. CİMER'de açıklama alanına yapıştırın."); }
   catch {
     const ta = h("textarea", { readonly: true, style:"position:fixed;opacity:0" }, text); document.body.append(ta); ta.select();
@@ -899,6 +900,20 @@ function saveDraft() {
   else { S.savedId = uid(); history.unshift({ id: S.savedId, createdAt: todayISO(), sentAt: null, answeredAt: null, ...base }); }
   saveHistory();
 }
+// Public counter: +1 per petition (first PDF/copy), sends only type and il. Fails silently offline.
+const LS_TOTAL = "ricaci.total.v1";
+function countOnce() {
+  const r = history.find(x => x.id === S.savedId);
+  if (!r || r.counted) return;
+  fetch("/api/count", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ type: r.type, il: S.il || "" }), keepalive: true })
+    .then(res => { if (res.ok) { r.counted = true; saveHistory(); } }).catch(() => {});
+}
+function loadTotal(el) {
+  const show = n => { if (n > 0) { el.textContent = `Ricaci ile şimdiye kadar ${n.toLocaleString("tr-TR")} dilekçe hazırlandı.`; el.hidden = false; } };
+  show(store.get(LS_TOTAL, 0));
+  fetch("/api/count").then(r => r.ok ? r.json() : null).then(d => { if (d && Number.isFinite(d.total)) { store.set(LS_TOTAL, d.total); show(d.total); } }).catch(() => {});
+}
+
 function markSent() {
   saveDraft();
   const r = history.find(x => x.id === S.savedId); r.sentAt = todayISO();
@@ -933,7 +948,7 @@ function pdfDefinition(doc) {
            info: { title: doc.subject, creator: "Ricaci" } };
 }
 async function downloadPdf(btn) {
-  saveDraft();
+  saveDraft(); countOnce();
   if (!window.pdfMake) return toast("PDF aracı yükleniyor, birkaç saniye sonra tekrar deneyin.");
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Hazırlanıyor…";
   const name = `dilekce_${todayISO()}_${(S.kind === "followup" ? "takip" : S.type)}.pdf`;
@@ -969,6 +984,7 @@ function renderHome() {
   const hero = h("section", { class:"card" },
     h("h2", {}, "Erişilemeyen bir yer mi gördünüz?"),
     h("p", { class:"muted" }, "Birkaç soruya cevap verin, ilgili TS 9111 ve 5378 sayılı Kanun maddeleriyle hazırlanmış dilekçeniz PDF olarak hazır olsun."),
+    (() => { const el = h("p", { class:"counter", hidden: true }); loadTotal(el); return el; })(),
     h("div", { class:"types" }, TYPES.map(t => h("button", { type:"button", class:"type" + (t.id === "diger" && TYPES.length % 2 ? " wide" : ""), onclick: () => start(t.id) }, h("b", {}, t.title), h("span", {}, t.desc)))));
 
   const listCard = h("section", { class:"card" }, h("h3", {}, "Dilekçelerim"));
