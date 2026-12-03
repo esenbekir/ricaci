@@ -98,6 +98,7 @@ button.btn { font: 600 16px/1 var(--font-body); min-height: 52px; padding: 0 20p
 button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); flex: 1; }
 button.btn.grow { flex: 1; }
 button.btn:disabled { opacity: .45; cursor: default; }
+button.link.danger { color: var(--warn); }
 button.link { background: none; border: 0; color: var(--accent); font: 600 14px var(--font-body); padding: 6px 0; cursor: pointer; }
 .err { color: var(--warn); font-size: 14px; min-height: 1.2em; }
 
@@ -164,6 +165,7 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
   <main id="app" class="stack" aria-live="polite">
     <div class="card"><h2>Yükleniyor…</h2></div>
   </main>
+  <footer class="muted" style="font-size:12px">Harita ve sınır verisi © OpenStreetMap katkıcıları. Kişisel bilgileriniz ve raporunuz yalnızca bu cihazda saklanır.</footer>
 </div>
 
 <!-- ============ DATA: petition templates (edit wording here) ============ -->
@@ -350,7 +352,7 @@ function steps() {
     if (S.type === "diger") L.push("subject");
     L.push("date", "to");
   }
-  if (S.editProfile) PERSONAL.forEach(f => L.push("p:" + f.key)); else L.push("profile");
+  if (S.editProfile) { PERSONAL.forEach(f => L.push("p:" + f.key)); L.push("intro"); } else L.push("profile");
   L.push("preview");
   return L;
 }
@@ -491,10 +493,16 @@ const VIEWS = {
   },
   profile() {
     const p = S.p;
-    const kv = h("div", { class:"kv" }, PERSONAL.filter(f => p[f.key]).map(f => h("div", {}, h("span", {}, f.label), h("b", {}, f.key === "tc" ? p.tc.slice(0, 3) + "•••••" + p.tc.slice(-3) : p[f.key]))));
+    const kv = h("div", { class:"kv" }, PERSONAL.filter(f => p[f.key]).map(f => h("div", {}, h("span", {}, f.label), h("b", {}, f.key === "tc" ? p.tc.slice(0, 3) + "•••••" + p.tc.slice(-3) : p[f.key]))),
+      p.introText ? h("div", {}, h("span", {}, "Engel durumu" + (p.introOn ? "" : " (kapalı)")), h("b", {}, p.introText)) : null,
+      reportPages.length ? h("div", {}, h("span", {}, "Rapor"), h("b", {}, `${reportPages.length} sayfa, EK olarak eklenecek` + (p.introOn ? "" : " (kapalı)"))) : null);
     return qcard("Bilgileriniz", "Bu telefonda kayıtlı, başka yere gönderilmez.",
       h("div", { class:"stack" }, kv, h("div", {}, h("button", { type:"button", class:"link", onclick: () => { S.editProfile = true; render(); } }, "Bilgilerimi düzenle"))),
       { next:"Doğru, devam" });
+  },
+  intro() {
+    return qcard("Engel durumunuzu eklemek ister misiniz?", "İsteğe bağlı. Bir kez doldurun, her dilekçeye otomatik eklenir. Rapor sadece bu telefonda saklanır.",
+      introEditor(), { next:"Kaydet ve devam", onNext: finishProfile });
   },
   preview() { return renderPreview(); },
 };
@@ -507,13 +515,93 @@ function stepPersonal(f) {
       if (!v) return f.optional ? true : "Bu bilgi dilekçede zorunlu.";
       return f.check ? f.check(v) : true;
     },
-    onNext: () => {
-      if (!isLast) return go(1);
-      profile = { ...S.p, il: S.il || profile?.il, ilce: S.ilce || profile?.ilce };
-      if (!store.set(LS_PROFILE, profile)) toast("Bilgiler bu tarayıcıda kaydedilemedi, sonraki dilekçede tekrar sorulacak.");
-      S.editProfile = false; S.step = steps().length - 1; render(); window.scrollTo({ top: 0 });
-    },
+    onNext: () => go(1),
   });
+}
+function finishProfile() {
+  profile = { ...S.p, il: S.il || profile?.il, ilce: S.ilce || profile?.ilce };
+  if (!store.set(LS_PROFILE, profile)) toast("Bilgiler bu tarayıcıda kaydedilemedi, sonraki dilekçede tekrar sorulacak.");
+  S.editProfile = false; S.step = steps().length - 1; render(); window.scrollTo({ top: 0 });
+}
+
+// ============ disability intro + report (saved on this device only) ============
+const DEVICES = ["tekerlekli sandalye", "akülü tekerlekli sandalye", "koltuk değneği", "yürüteç", "beyaz baston", "işitme cihazı", "protez"];
+function introSentence(p) {
+  const rate = String(p.rate || "").trim(), dev = String(p.device || "").trim();
+  if (rate && dev) return `%${rate} oranında engelli bir birey olarak ${dev} kullanmaktayım.`;
+  if (rate) return `%${rate} oranında engelli bir bireyim.`;
+  if (dev) return `Engelli bir birey olarak ${dev} kullanmaktayım.`;
+  return "";
+}
+const leadText = () => (S.p.introOn && (S.p.introText || "").trim()) || "";
+const useReport = () => !!(S.p.introOn && reportPages.length);
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("ricaci", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("kv", mode); const q = fn(t.objectStore("kv")); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }));
+  return { get: k => tx("readonly", st => st.get(k)).catch(() => undefined), set: (k, v) => tx("readwrite", st => st.put(v, k)).then(() => true).catch(() => false), del: k => tx("readwrite", st => st.delete(k)).catch(() => {}) };
+})();
+let reportPages = [];
+idb.get("report").then(v => { if (Array.isArray(v)) { reportPages = v; if (S && steps()[S.step] === "preview") render(); } });
+
+function loadScript(src) {
+  return new Promise((res, rej) => { if ([...document.scripts].some(x => x.src === src)) return res(); const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el); });
+}
+async function pdfToImages(file) {
+  // worker script first: it defines globalThis.pdfjsWorker, so pdf.js runs on the main thread (no cross-origin worker needed)
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js");
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const out = [];
+  for (let n = 1; n <= Math.min(pdf.numPages, 6); n++) {
+    const page = await pdf.getPage(n), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1500 / Math.max(v1.width, v1.height) });
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: g, viewport: vp }).promise; out.push(c.toDataURL("image/jpeg", 0.8));
+  }
+  return out;
+}
+
+// Shared editor used in the first-time flow and from "Bilgilerim".
+function introEditor() {
+  const p = S.p;
+  if (p.introText == null) p.introText = introSentence(p);
+  const text = h("textarea", { id:"introText", style:"min-height:90px", oninput: e => { p.introText = e.target.value; p.introCustom = true; } }, p.introText || "");
+  const regen = () => { if (!p.introCustom) { p.introText = introSentence(p); text.value = p.introText; } if (p.introText) { p.introOn = true; on.checked = true; } };
+  const rate = h("input", { id:"rate", type:"text", inputmode:"numeric", value: p.rate || "", placeholder:"örn. 90", oninput: e => { p.rate = e.target.value.replace(/[^0-9]/g, "").slice(0, 3); e.target.value = p.rate; regen(); } });
+  const dev = h("input", { id:"device", type:"text", value: p.device || "", list:"devices", placeholder:"örn. akülü tekerlekli sandalye", oninput: e => { p.device = e.target.value; regen(); } });
+  const dl = h("datalist", { id:"devices" }, DEVICES.map(d => h("option", { value: d })));
+  const on = h("input", { type:"checkbox", id:"introOn", checked: p.introOn || null, onchange: e => { p.introOn = e.target.checked; } });
+  const repInfo = h("div", { class:"muted" });
+  const repThumbs = h("div", { class:"thumbs" });
+  const drawRep = () => {
+    repInfo.textContent = reportPages.length ? `Rapor kayıtlı: ${reportPages.length} sayfa. Her dilekçeye EK olarak eklenir.` : "Rapor yüklenmedi.";
+    repThumbs.replaceChildren(...reportPages.map((src, i) => h("figure", {}, h("img", { src, alt:`Rapor sayfa ${i + 1}` }))));
+    delRep.hidden = !reportPages.length;
+  };
+  const delRep = h("button", { type:"button", class:"link danger", onclick: async () => { reportPages = []; await idb.del("report"); drawRep(); } }, "Raporu sil");
+  const repInput = h("input", { type:"file", id:"report", accept:"application/pdf,image/*", multiple: true, hidden: true, onchange: async e => {
+    repInfo.textContent = "Rapor işleniyor…";
+    const pages = [];
+    for (const f of e.target.files) {
+      try { if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) pages.push(...await pdfToImages(f)); else pages.push(await shrink(f)); }
+      catch { toast(`${f.name} okunamadı. PDF'in şifreli olmadığından emin olun ya da fotoğrafını yükleyin.`); }
+    }
+    if (pages.length) {
+      reportPages = pages;
+      if (!(await idb.set("report", pages))) toast("Rapor bu tarayıcıda kalıcı olarak saklanamadı; bu oturumda kullanılacak.");
+      p.introOn = true; on.checked = true;
+    }
+    drawRep();
+  } });
+  drawRep();
+  return h("div", { class:"stack" },
+    h("label", { class:"field" }, "Engellilik oranı (%)", rate),
+    h("label", { class:"field" }, "Kullandığınız araç", dev, dl),
+    h("label", { class:"field" }, "Dilekçenin başına eklenecek cümle", text),
+    h("div", { class:"stack" }, h("b", {}, "Engelli sağlık kurulu raporu"), repInfo,
+      h("label", { class:"drop", for:"report" }, "Rapor yükle", h("small", {}, "e-Nabız PDF'i veya sayfaların fotoğrafı")), repInput, repThumbs, h("div", {}, delRep)),
+    h("label", { class:"opt" + (p.introOn ? " on" : ""), for:"introOn" }, on, h("div", {}, h("div", { class:"t" }, "Dilekçelerime ekle"), h("div", { class:"d" }, "Cümle dilekçenin başına, rapor eklerin başına eklenir. Dilekçe ekranından tek tek kapatabilirsiniz."))));
 }
 
 // ============ photo metadata (EXIF) ============
@@ -706,15 +794,22 @@ function signLines() {
     `Adres: ${p.address || ""}`, `Telefon: ${p.phone || ""}`, p.email ? `E-posta: ${p.email}` : null, p.kep ? `KEP/UETS: ${p.kep}` : null,
   ].filter(x => x !== null);
 }
-const ekLines = () => S.photos.map((_, i) => `EK-${i + 1}: Tespit fotoğrafı`);
+function attachments() {
+  const L = [];
+  if (useReport()) L.push({ label: "Engelli sağlık kurulu raporu", pages: reportPages });
+  S.photos.forEach(src => L.push({ label: "Tespit fotoğrafı", pages: [src] }));
+  return L;
+}
+const ekLines = () => attachments().map((a, i) => `EK-${i + 1}: ${a.label}` + (a.pages.length > 1 ? ` (${a.pages.length} sayfa)` : ""));
 function plainText(doc) {
-  const out = [fmtDate(todayISO()), "", doc.to, "", "KONU: " + doc.subject, "", doc.intro, ""];
+  const out = [fmtDate(todayISO()), "", doc.to, "", "KONU: " + doc.subject, ""];
+  if (leadText()) out.push(leadText() + " " + doc.intro, ""); else out.push(doc.intro, "");
   doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
   if (doc.items.length) out.push("");
   if (doc.extra) out.push(doc.extra, "");
   if (doc.loc) out.push(doc.loc, "");
   out.push(doc.outro, "", ...signLines());
-  if (S.photos.length) out.push("", "EKLER:", ...ekLines());
+  if (attachments().length) out.push("", "EKLER:", ...ekLines());
   return out.join("\n");
 }
 
@@ -728,13 +823,13 @@ function renderPreview() {
     h("div", { class:"date" }, fmtDate(todayISO())),
     h("div", { class:"to", ...ed("to") }, d.to),
     h("p", {}, h("b", {}, "KONU: "), h("span", ed("subject"), d.subject)),
-    h("p", ed("intro"), d.intro),
+    h("p", {}, leadText() ? h("span", {}, leadText() + " ") : null, h("span", ed("intro"), d.intro)),
     d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
     d.extra || editing ? h("p", ed("extra"), d.extra) : null,
     d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere" }, d.loc) : null,
     h("p", ed("outro"), d.outro),
     h("div", { class:"sign" }, signLines().join("\n")),
-    S.photos.length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null);
+    attachments().length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null);
 
   const pdfBtn = h("button", { class:"btn primary", type:"button", onclick: () => downloadPdf(pdfBtn) }, "PDF indir");
   const copyBtn = h("button", { class:"btn grow", type:"button", onclick: () => copyText(plainText(d)) }, "Metni kopyala");
@@ -754,6 +849,9 @@ function renderPreview() {
     editing ? h("p", { class:"editing-note" }, "Kesikli çizgili alanlara dokunup düzenleyin. Kişisel bilgiler için Geri'ye gidin.") : null,
     h("div", { class:"sheet-wrap" }, sheet),
     h("div", {}, editBtn),
+    S.p.introText || reportPages.length ? h("label", { class:"opt" + (S.p.introOn ? " on" : ""), for:"leadOn" },
+      h("input", { type:"checkbox", id:"leadOn", checked: S.p.introOn || null, onchange: e => { S.p.introOn = e.target.checked; if (profile) { profile.introOn = S.p.introOn; store.set(LS_PROFILE, profile); } render(); } }),
+      h("div", {}, h("div", { class:"t" }, "Engel durumumu ve raporumu ekle"), h("div", { class:"d" }, [S.p.introText ? "baştaki cümle" : null, reportPages.length ? `rapor (${reportPages.length} sayfa)` : null].filter(Boolean).join(" + ")))) : null,
     h("div", { class:"nav" }, copyBtn, pdfBtn),
     sentBox);
 }
@@ -791,17 +889,18 @@ function pdfDefinition(doc) {
     { text: fmtDate(todayISO()), alignment: "right", margin: [0, 0, 0, 18] },
     { text: doc.to, bold: true, alignment: "center", margin: [0, 0, 0, 18] },
     { text: [{ text: "KONU: ", bold: true }, doc.subject], margin: [0, 0, 0, 12] },
-    { text: doc.intro, margin: [0, 0, 0, 10] },
+    { text: (leadText() ? leadText() + " " : "") + doc.intro, margin: [0, 0, 0, 10] },
   ];
   if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
   if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, 10] });
   if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 0, 0, 10] });
   content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
   content.push({ text: signLines().join("\n"), alignment: "left", lineHeight: 1.25 });
-  if (S.photos.length) content.push({ text: [{ text: "EKLER:\n", bold: true }, ekLines().join("\n")], margin: [0, 18, 0, 0] });
-  S.photos.forEach((src, i) => content.push(
-    { text: `EK-${i + 1}: Tespit fotoğrafı`, bold: true, alignment: "center", pageBreak: "before", margin: [0, 0, 0, 12] },
-    { image: src, fit: [480, 660], alignment: "center" }));
+  const atts = attachments();
+  if (atts.length) content.push({ text: [{ text: "EKLER:\n", bold: true }, ekLines().join("\n")], margin: [0, 18, 0, 0] });
+  atts.forEach((a, i) => a.pages.forEach((src, k) => content.push(
+    { text: `EK-${i + 1}: ${a.label}` + (a.pages.length > 1 ? ` (sayfa ${k + 1}/${a.pages.length})` : ""), bold: true, alignment: "center", pageBreak: "before", margin: [0, 0, 0, 12] },
+    { image: src, fit: [480, 660], alignment: "center" })));
   return { pageSize: "A4", pageMargins: [62, 60, 56, 60], content,
            defaultStyle: { font: "Roboto", fontSize: 11, lineHeight: 1.3, alignment: "justify" },
            info: { title: doc.subject, creator: "Ricaci" } };
@@ -871,17 +970,23 @@ function renderHome() {
   if (profile) {
     prof.append(h("p", {}, profile.fullname), h("p", { class:"muted" }, "Bu telefonda kayıtlı. Her dilekçeye otomatik eklenir, hiçbir sunucuya gönderilmez."));
     const del = h("button", { class:"link danger", type:"button", onclick: () => {
-      if (del.dataset.armed) { store.del(LS_PROFILE); profile = null; render(); }
+      if (del.dataset.armed) { store.del(LS_PROFILE); idb.del("report"); reportPages = []; profile = null; render(); }
       else { del.dataset.armed = "1"; del.textContent = "Bilgilerim silinsin mi? Tekrar dokunun"; }
     } }, "Bilgilerimi sil");
     prof.append(h("div", { class:"acts", style:"display:flex;gap:16px;flex-wrap:wrap" },
-      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); S.editProfile = true; renderProfileEditor(); } }, "Düzenle"), del));
+      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); S.editProfile = true; renderProfileEditor(); } }, "Düzenle"),
+      h("button", { class:"link", type:"button", onclick: () => { newFlow("profileOnly"); renderIntroEditor(); } }, "Engel durumu ve rapor"), del));
   } else prof.append(h("p", { class:"muted" }, "İlk dilekçede adınızı, TC numaranızı ve adresinizi bir kez sorarız. Sadece bu telefonda saklanır."));
 
   $app.append(hero, listCard, prof);
 }
 function copyStored(r) {
   navigator.clipboard?.writeText(r.text).then(() => toast("Metin kopyalandı."), () => toast("Kopyalanamadı."));
+}
+function renderIntroEditor() {
+  $app.replaceChildren(h("form", { class:"card", onsubmit: e => { e.preventDefault(); profile = { ...profile, ...S.p }; store.set(LS_PROFILE, profile); toast("Kaydedildi."); S = null; render(); } },
+    h("h2", {}, "Engel durumu ve rapor"), h("p", { class:"muted" }, "Bu telefonda saklanır, hiçbir sunucuya gönderilmez."), introEditor(),
+    h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { S = null; render(); } }, "Vazgeç"), h("button", { class:"btn primary", type:"submit" }, "Kaydet"))));
 }
 function renderProfileEditor() {
   $app.replaceChildren();
