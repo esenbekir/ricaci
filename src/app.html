@@ -89,7 +89,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, .opt:focus-with
 a.chip { text-decoration: none; }
 
 .nav { display: flex; gap: 10px; }
-button.btn { font: 600 16px/1 var(--font-body); min-height: 52px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.btn, a.btn { font: 600 16px/1 var(--font-body); min-height: 52px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); flex: 1; }
 button.btn.grow { flex: 1; }
 button.btn:disabled { opacity: .45; cursor: default; }
@@ -240,7 +240,7 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
       ]
     },
     {
-      "id": "diger", "title": "Başka bir sorun", "desc": "Kendi cümlelerinizle anlatın",
+      "id": "diger", "title": "Başka bir sorun", "desc": "Dilekçeyi kendiniz yazın",
       "subject": "{subject}",
       "intro": "{date} tarihinde{placeOpt} yaşadığım durum aşağıda açıklanmıştır:",
       "outro": "T.C. Anayasası’nın 10. maddesi ve 5378 sayılı Kanun’un 4/A maddesi uyarınca engelliliğe dayalı her türlü ayrımcılık yasaktır ve engellilere yönelik makul düzenlemelerin yapılması zorunludur. Konunun incelenmesini, {closing}",
@@ -356,11 +356,13 @@ function steps() {
   } else {
     L.push("type");
     if (!S.type) return L;
-    L.push(S.type === "diger" ? "story" : "violations", "photos", "il", "ilce", "place");
-    if (S.type === "bina") L.push("name");
-    if (S.type === "otobus") L.push("line");
-    if (S.type === "diger") L.push("subject");
-    L.push("date", "to");
+    if (S.type === "diger") L.push("story", "photos", "il", "ilce", "subject", "to"); // user writes the whole body; no place/date questions
+    else {
+      L.push("violations", "photos", "il", "ilce", "place");
+      if (S.type === "bina") L.push("name");
+      if (S.type === "otobus") L.push("line");
+      L.push("date", "to");
+    }
   }
   if (S.editProfile) { PERSONAL.forEach(f => L.push("p:" + f.key)); L.push("intro"); } else L.push("profile");
   L.push("preview");
@@ -404,7 +406,7 @@ function qcard(title, hint, body, opts = {}) {
 }
 function textInput(id, value, onInput, attrs = {}) {
   return attrs.long
-    ? h("textarea", { id, oninput: e => onInput(e.target.value) }, value || "")
+    ? h("textarea", { id, rows: attrs.rows || null, style: attrs.rows ? "min-height:" + attrs.rows * 1.5 + "em" : null, oninput: e => onInput(e.target.value) }, value || "")
     : h("input", { id, type: attrs.type || "text", value: value || "", autocomplete: attrs.autocomplete || "off", inputmode: attrs.type === "tel" ? "numeric" : null, oninput: e => onInput(e.target.value) });
 }
 
@@ -431,7 +433,7 @@ const VIEWS = {
       { validate: () => S.picked.size > 0 || S.story.trim() ? true : "En az bir sorun seçin veya kendi gözleminizi yazın." });
   },
   story() {
-    return qcard("Ne oldu?", "Kendi cümlelerinizle anlatın. Kim, ne zaman, ne dedi, neyi engelledi.", textInput("story", S.story, v => { S.story = v; dirty(); }, { long: true }),
+    return qcard("Dilekçenizi yazın", "Sadece dilekçenin metnini yazın. Kurum, tarih, konu, adınız, adresiniz, imza yeri ve ekler otomatik eklenir.", textInput("story", S.story, v => { S.story = v; dirty(); }, { long: true, rows: 12 }),
       { validate: () => S.story.trim().length >= 20 || "Biraz daha ayrıntı yazın (en az 20 karakter)." });
   },
   photos() {
@@ -543,7 +545,8 @@ function introSentence(p) {
   if (dev) return `Engelli bir birey olarak ${dev} kullanmaktayım.`;
   return "";
 }
-const leadOn = () => S.leadOn ?? !!S.p.introOn, reportOn = () => S.reportOn ?? !!S.p.introOn;
+const freeText = () => S.kind !== "followup" && S.type === "diger";
+const leadOn = () => !freeText() && (S.leadOn ?? !!S.p.introOn), reportOn = () => S.reportOn ?? !!S.p.introOn;
 const leadText = () => (leadOn() && (S.p.introText || "").trim()) || "";
 const useReport = () => !!(reportOn() && reportPages.length);
 const idb = (() => {
@@ -798,6 +801,7 @@ function buildDoc() {
                    prevTo: sameTo ? " kurumunuza" : ` ${prev.to || ""}` };
     return { to: S.to.trim(), subject: fill(f.subject, vars), intro: fill(f.intro, vars), items: [...f.items], extra: "", outro: f.outro, title: "Takip: " + (prev.subject || "") };
   }
+  if (freeText()) return { to: S.to.trim(), subject: S.subject.trim(), intro: "", items: [], extra: S.story.trim(), loc: "", outro: "", title: S.subject.trim() };
   const t = typeOf(S.type);
   const vars = { date: fmtDate(S.date), place: S.place.trim(), name: S.name.trim(), line: S.line.trim(), subject: S.subject.trim(),
                  placeOpt: S.place.trim() ? `, ${S.place.trim()} mevkiinde` : "", closing: DATA.closing };
@@ -824,12 +828,14 @@ function attachments() {
 const ekLines = () => attachments().map((a, i) => `EK-${i + 1}: ${a.label}` + (a.pages.length > 1 ? ` (${a.pages.length} sayfa)` : ""));
 function plainText(doc) {
   const out = [fmtDate(todayISO()), "", doc.to, "", "KONU: " + doc.subject, ""];
-  if (leadText()) out.push(leadText() + " " + doc.intro, ""); else out.push(doc.intro, "");
+  const lead = [leadText(), doc.intro].filter(Boolean).join(" ");
+  if (lead) out.push(lead, "");
   if (doc.items.length === 1) out.push(doc.items[0]); else doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
   if (doc.items.length) out.push("");
   if (doc.extra) out.push(doc.extra, "");
   if (doc.loc) out.push(doc.loc, "");
-  out.push(doc.outro, "", ...signLines());
+  if (doc.outro) out.push(doc.outro, "");
+  out.push(...signLines());
   if (attachments().length) out.push("", "EKLER:", ...ekLines());
   return out.join("\n");
 }
@@ -844,11 +850,11 @@ function renderPreview() {
     h("div", { class:"date" }, fmtDate(todayISO())),
     h("div", { class:"to", ...ed("to") }, d.to),
     h("p", {}, h("b", {}, "KONU: "), h("span", ed("subject"), d.subject)),
-    h("p", {}, leadText() ? h("span", {}, leadText() + " ") : null, h("span", ed("intro"), d.intro)),
+    d.intro || leadText() ? h("p", {}, leadText() ? h("span", {}, leadText() + " ") : null, h("span", ed("intro"), d.intro)) : null,
     d.items.length === 1 ? h("p", ed("items", 0), d.items[0]) : d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
-    d.extra || editing ? h("p", ed("extra"), d.extra) : null,
+    d.extra || editing ? h("p", { ...ed("extra"), style:"white-space:pre-wrap" }, d.extra) : null,
     d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere" }, d.loc) : null,
-    h("p", ed("outro"), d.outro),
+    d.outro || editing && !freeText() ? h("p", ed("outro"), d.outro) : null,
     h("div", { class:"sign" }, signLines().join("\n")),
     attachments().length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null);
 
@@ -868,8 +874,8 @@ function renderPreview() {
   return h("div", { class:"stack" },
     h("div", { class:"nav" }, h("button", { class:"btn", type:"button", onclick: () => { editing = false; go(-1); } }, "Geri"), h("h2", { style:"align-self:center" }, "Dilekçeniz hazır")),
     editing ? h("p", { class:"editing-note" }, "Kesikli çizgili alanlara dokunup düzenleyin. Kişisel bilgiler için Geri'ye gidin.") : null,
-    S.p.introText || reportPages.length ? h("div", { class:"card", style:"gap:10px" }, h("h3", {}, "Bu dilekçede"),
-      S.p.introText ? toggleRow("leadOn", "Başlangıç cümlesini ekle", S.p.introText, leadOn(), v => { S.leadOn = v; render(); }) : null,
+    (S.p.introText && !freeText()) || reportPages.length ? h("div", { class:"card", style:"gap:10px" }, h("h3", {}, "Bu dilekçede"),
+      S.p.introText && !freeText() ? toggleRow("leadOn", "Başlangıç cümlesini ekle", S.p.introText, leadOn(), v => { S.leadOn = v; render(); }) : null,
       reportPages.length ? toggleRow("reportOn", "Engelli raporunu EK olarak ekle", `${reportPages.length} sayfa`, reportOn(), v => { S.reportOn = v; render(); }) : null) : null,
     h("div", { class:"sheet-wrap" }, sheet),
     h("div", {}, editBtn),
@@ -915,13 +921,14 @@ function pdfDefinition(doc) {
     { text: fmtDate(todayISO()), alignment: "right", margin: [0, 0, 0, 18] },
     { text: doc.to, bold: true, alignment: "center", margin: [0, 0, 0, 18] },
     { text: [{ text: "KONU: ", bold: true }, doc.subject], margin: [0, 0, 0, 12] },
-    { text: (leadText() ? leadText() + " " : "") + doc.intro, margin: [0, 0, 0, 10] },
   ];
+  const lead = [leadText(), doc.intro].filter(Boolean).join(" ");
+  if (lead) content.push({ text: lead, margin: [0, 0, 0, 10] });
   if (doc.items.length === 1) content.push({ text: doc.items[0], margin: [0, 0, 0, 10] });
   else if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
-  if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, 10] });
+  if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, doc.outro ? 10 : 22] });
   if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 0, 0, 10] });
-  content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
+  if (doc.outro) content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
   content.push({ text: signLines().join("\n"), alignment: "left", lineHeight: 1.25 });
   const atts = attachments();
   if (atts.length) content.push({ text: [{ text: "EKLER:\n", bold: true }, ekLines().join("\n")], margin: [0, 18, 0, 0] });
@@ -995,14 +1002,15 @@ function renderHome() {
 
   const prof = h("section", { class:"card" }, h("h3", {}, "Bilgilerim"));
   if (profile) {
-    prof.append(h("p", {}, profile.fullname), h("p", { class:"muted" }, "Bu telefonda kayıtlı. Her dilekçeye otomatik eklenir, hiçbir sunucuya gönderilmez."));
+    prof.append(h("p", {}, profile.fullname));
     const del = h("button", { class:"link danger", type:"button", onclick: () => {
       if (del.dataset.armed) { store.del(LS_PROFILE); idb.del("report"); reportPages = []; profile = null; render(); }
       else { del.dataset.armed = "1"; del.textContent = "Bilgilerim silinsin mi? Tekrar dokunun"; }
     } }, "Bilgilerimi sil");
     if (profile.introText) prof.append(h("p", { class:"muted" }, "Başlangıç cümlesi: " + profile.introText + (profile.introOn ? "" : " (kapalı)")));
     if (reportPages.length) prof.append(h("p", { class:"muted" }, `Engelli raporu: ${reportPages.length} sayfa`));
-    prof.append(h("div", { class:"nav" }, h("button", { class:"btn primary", type:"button", onclick: () => { newFlow("profileOnly"); renderProfileEditor(); } }, "Bilgilerimi düzenle")), h("div", {}, del));
+    prof.append(h("div", { class:"nav" }, h("button", { class:"btn primary", type:"button", onclick: () => { newFlow("profileOnly"); renderProfileEditor(); } }, "Bilgilerimi düzenle")), h("div", {}, del),
+      h("p", { class:"muted", style:"font-size:12.5px" }, "Bu telefonda kayıtlı. Her dilekçeye otomatik eklenir, hiçbir sunucuya gönderilmez."));
   } else prof.append(h("p", { class:"muted" }, "İlk dilekçede adınızı, TC numaranızı ve adresinizi bir kez sorarız. Sadece bu telefonda saklanır."));
 
   const howto = h("details", { class:"card howto" }, h("summary", {}, "Nasıl kullanılır?"),
@@ -1011,7 +1019,7 @@ function renderHome() {
       h("li", {}, "Fotoğraf ekleyin. Tarih ve konum fotoğraftan kendiliğinden okunur."),
       h("li", {}, "Bilgilerinizi bir kez yazın. Bu telefonda saklanır, bir daha sorulmaz."),
       h("li", {}, "PDF'i indirin; elden verin, CİMER'e ekleyin veya KEP ile gönderin. \"Gönderdim\" derseniz 30 gün sonra takip dilekçesini hazırlar.")));
-  const fb = FEEDBACK_WHATSAPP ? h("div", { class:"nav" }, h("a", { class:"btn", style:"display:grid;place-items:center;text-decoration:none;flex:1", target:"_blank", rel:"noopener",
+  const fb = FEEDBACK_WHATSAPP ? h("div", { class:"nav" }, h("a", { class:"btn", style:"display:grid;place-items:center;text-decoration:none;flex:1;color:var(--accent)", target:"_blank", rel:"noopener",
     href: `https://wa.me/${FEEDBACK_WHATSAPP}?text=${encodeURIComponent("Ricaci hakkında sorun / önerim: ")}` }, "Sorun / Öneri (WhatsApp)")) : null;
   $app.append(hero, howto, listCard, prof, ...(fb ? [fb] : []));
 }
