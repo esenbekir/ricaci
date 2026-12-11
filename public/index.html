@@ -217,16 +217,17 @@ button.link { background: none; border: 0; color: var(--accent); font: 600 14px 
       ]
     },
     {
-      "id": "rampa", "title": "Rampa", "desc": "Dar, dik, korkuluksuz, kaygan",
+      "id": "rampa", "title": "Rampa", "desc": "Hiç yok, dik, korkuluksuz, dar",
       "subject": "{place} Mevkiindeki Rampanın Standartlara Aykırılığı Hakkında",
       "intro": "{date} tarihinde {place} girişinde/yakınında bulunan rampayı kullanmam gerekmiştir. Ancak söz konusu rampa, tasarımı ve fiziksel özellikleri bakımından kullanılamaz ve tehlikelidir. Tespit edilen teknik ihlaller:",
       "outro": "Can güvenliğini tehlikeye atan bu yapının ivedilikle standartlara uygun hale getirilmesini, {closing}",
       "violations": [
-        ["Rampa 90 cm'den dar", "TS 9111 4.5.1", "TS 9111 Madde 4.5.1 uyarınca rampa net genişliği en az 90 cm (kamu kullanımına açık binalarda 100 cm) olmalıdır. Mevcut rampa bu genişliğin altındadır."],
+        ["Rampa hiç yok", "TS 9111 4.3.6, 4.4.3", {"solo": true, "subject": "{place} Mevkiinde Rampa Bulunmaması Hakkında", "intro": "{date} tarihinde {place} girişini/geçişini kullanmam gerekmiştir. Ancak burada tekerlekli sandalye ile erişimi sağlayacak hiçbir rampa bulunmamaktadır:", "outro": "Erişimi tamamen engelleyen bu eksikliğin giderilerek standartlara uygun bir rampanın ivedilikle yapılmasını, {closing}", "text": "TS 9111 Madde 4.3.6 uyarınca 13 mm’den fazla olan seviye farklılıkları için rampa yapılmalı, rampalar Madde 4.4.3 ve 4.5.1’deki genişlik, eğim, korkuluk ve sahanlık şartlarını sağlamalıdır. Ancak söz konusu noktada seviye farkı bulunmasına rağmen hiçbir rampa yapılmamış olup tekerlekli sandalye kullanan kişilerin geçişi tamamen engellenmektedir."}],
         ["Eğim çok dik", "TS 9111 4.5.1", "TS 9111 Madde 4.5.1 uyarınca rampa eğimi, aşılan yüksekliğe göre 15 cm'ye kadar en fazla %10, 16–50 cm arasında %9, 51–100 cm arasında %8, 100 cm üzerinde %6 olmalıdır. Mevcut rampanın eğimi bu sınırları aşmakta olup tek başına çıkılamayacak ve devrilme riski yaratacak kadar diktir."],
+        ["Korkuluk yok", "TS 9111 4.4.3.4", "TS 9111 Madde 4.4.3.4 uyarınca rampalarda her iki yanda 90 cm ve 70 cm yükseklikte, rampa başı ve sonunda 30 cm uzatılmış, 32–45 mm çapında kavranabilir küpeşte bulunmalıdır. Mevcut rampada korkuluk yoktur veya bu ölçülere uygun değildir."],
+        ["Rampa 90 cm'den dar", "TS 9111 4.5.1", "TS 9111 Madde 4.5.1 uyarınca rampa net genişliği en az 90 cm (kamu kullanımına açık binalarda 100 cm) olmalıdır. Mevcut rampa bu genişliğin altındadır."],
         ["Önü kapalı / sahanlık yok", "TS 9111 4.4.3.3", "TS 9111 Madde 4.4.3.3 uyarınca rampa başı ve sonunda en az 150x150 cm sahanlık bulunmalıdır. Rampanın önünde manevra yapacak alan yoktur veya engelle kapatılmıştır."],
         ["Doğrudan trafiğe açılıyor", "TS 9111 4.4.3.1", "TS 9111 Madde 4.4.3.1 uyarınca bordür rampaları taşıt yoluna taşmayacak ve güvenli olacak şekilde tasarlanmalıdır. Mevcut rampa doğrudan akan trafiğin içine açılmakta ve hayati tehlike yaratmaktadır."],
-        ["Korkuluk yok", "TS 9111 4.4.3.4", "TS 9111 Madde 4.4.3.4 uyarınca rampalarda her iki yanda 90 cm ve 70 cm yükseklikte, rampa başı ve sonunda 30 cm uzatılmış, 32–45 mm çapında kavranabilir küpeşte bulunmalıdır. Mevcut rampada korkuluk yoktur veya bu ölçülere uygun değildir."],
         ["Kaygan zemin (mermer vb.)", "TS 9111 4.4.3", "TS 9111 Madde 4.4.3 uyarınca rampa yüzeyleri sert, kaymayan ve mat malzemeden olmalıdır. Rampa mermer vb. kaygan malzemeden yapılmış olup tekerleklerin tutunmasını engellemektedir."],
         ["Uzun rampada dinlenme sahanlığı yok", "TS 9111 · Denetim Formu", "TS 9111 ve Aile ve Sosyal Hizmetler Bakanlığı Binalar İçin Erişilebilirlik İzleme ve Denetleme Formu uyarınca 9 metreden uzun rampalarda her 9 metrede bir en az 150 x 150 cm dinlenme sahanlığı bulunmalıdır. Söz konusu rampa 9 metreden uzun olmasına rağmen ara sahanlık bulunmamaktadır."],
         ["Rampa başında/sonunda uyarıcı yüzey yok", "TS 9111 · Denetim Formu", "TS 9111 ve Aile ve Sosyal Hizmetler Bakanlığı Binalar İçin Erişilebilirlik İzleme ve Denetleme Formu uyarınca rampa başlangıcından 30 cm önce ve bitişinden 30 cm sonra, rampa genişliği boyunca 60 cm derinliğinde hissedilebilir uyarı yüzeyi bulunmalıdır. Mevcut rampada bu yüzey bulunmamaktadır."],
@@ -337,6 +338,8 @@ function newFlow(kind = "new", extra = {}) {
         editProfile: !profile, p: { ...(profile || {}) }, doc: null, savedId: null, ...extra };
 }
 const typeOf = id => TYPES.find(t => t.id === id);
+const vText = v => typeof v[2] === "object" ? v[2].text : v[2];
+const isSolo = v => typeof v[2] === "object" && v[2].solo;
 const saveHistory = () => store.set(LS_HISTORY, history);
 
 // ============ recipient suggestions ============
@@ -429,7 +432,13 @@ const VIEWS = {
   violations() {
     const t = typeOf(S.type);
     const list = h("div", { class:"stack" }, t.violations.map((v, i) => {
-      const cb = h("input", { type:"checkbox", id:"v" + i, checked: S.picked.has(i) || null, onchange: e => { e.target.checked ? S.picked.add(i) : S.picked.delete(i); lab.classList.toggle("on", e.target.checked); dirty(); } });
+      const cb = h("input", { type:"checkbox", id:"v" + i, checked: S.picked.has(i) || null, onchange: e => {
+        if (e.target.checked) {
+          // a "solo" option (e.g. no ramp at all) cannot be combined with the others
+          t.violations.forEach((w, j) => { if (j !== i && (isSolo(v) || isSolo(w)) && S.picked.has(j)) { S.picked.delete(j); const o = document.getElementById("v" + j); if (o) { o.checked = false; o.closest("label")?.classList.remove("on"); } } });
+          S.picked.add(i);
+        } else S.picked.delete(i);
+        lab.classList.toggle("on", e.target.checked); dirty(); } });
       const lab = h("label", { class:"opt" + (S.picked.has(i) ? " on" : ""), for:"v" + i }, cb, h("div", {}, h("div", { class:"t" }, v[0]), h("span", { class:"ref" }, v[1])));
       return lab;
     }));
@@ -809,10 +818,12 @@ function buildDoc() {
   const t = typeOf(S.type);
   const vars = { date: fmtDate(S.date), place: S.place.trim(), name: S.name.trim(), line: S.line.trim(), subject: S.subject.trim(),
                  placeOpt: S.place.trim() ? `, ${S.place.trim()} mevkiinde` : "", closing: DATA.closing };
-  const items = [...S.picked].sort((a, b) => a - b).map(i => t.violations[i][2]);
+  const items = [...S.picked].sort((a, b) => a - b).map(i => vText(t.violations[i]));
+  const solo = [...S.picked].map(i => t.violations[i][2]).find(x => typeof x === "object");
+  const tpl = solo ? { ...t, ...solo } : t; // e.g. "no ramp at all" has its own subject/intro/outro
   const loc = S.gps ? `Tespit konumu (fotoğrafın GPS verisi): ${S.gps.lat.toFixed(6)}, ${S.gps.lon.toFixed(6)} – ${mapsUrl(S.gps)}` : "";
   const one = items.length <= 1, sg = x => one ? singularize(x) : x;
-  return { to: S.to.trim(), subject: fill(t.subject, vars), intro: sg(withTime(fill(t.intro, vars), vars.date)), items, extra: S.story.trim(), loc, outro: sg(fill(t.outro, vars)), title: fill(t.subject, vars) };
+  return { to: S.to.trim(), subject: fill(tpl.subject, vars), intro: sg(withTime(fill(tpl.intro, vars), vars.date)), items, extra: S.story.trim(), loc, outro: sg(fill(tpl.outro, vars)), title: fill(tpl.subject, vars) };
 }
 function signLines() {
   const p = S.p;
@@ -836,9 +847,9 @@ function plainText(doc) {
   if (doc.items.length === 1) out.push(doc.items[0]); else doc.items.forEach((it, i) => out.push(`${i + 1}. ${it}`));
   if (doc.items.length) out.push("");
   if (doc.extra) out.push(doc.extra, "");
-  if (doc.loc) out.push(doc.loc, "");
   out.push(doc.outro, "", ...signLines());
   if (attachments().length) out.push("", "EKLER:", ...ekLines());
+  if (doc.loc) out.push("", doc.loc);
   return out.join("\n");
 }
 
@@ -855,10 +866,10 @@ function renderPreview() {
     h("p", {}, leadText() ? h("span", {}, leadText() + " ") : null, h("span", ed("intro"), d.intro)),
     d.items.length === 1 ? h("p", ed("items", 0), d.items[0]) : d.items.length ? h("ol", {}, d.items.map((it, i) => h("li", ed("items", i), it))) : null,
     d.extra || editing ? h("p", ed("extra"), d.extra) : null,
-    d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere" }, d.loc) : null,
     h("p", ed("outro"), d.outro),
     h("div", { class:"sign" }, signLines().join("\n")),
-    attachments().length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null);
+    attachments().length ? h("div", { class:"ek" }, h("b", {}, "EKLER:"), h("br"), ekLines().join(" · ")) : null,
+    d.loc ? h("p", { style:"font-size:13px;overflow-wrap:anywhere;margin-top:12px" }, d.loc) : null);
 
   const pdfBtn = h("button", { class:"btn primary", type:"button", onclick: () => downloadPdf(pdfBtn) }, "PDF indir");
   const copyBtn = h("button", { class:"btn grow", type:"button", onclick: () => copyText(plainText(d)) }, "Metni kopyala");
@@ -928,11 +939,11 @@ function pdfDefinition(doc) {
   if (doc.items.length === 1) content.push({ text: doc.items[0], margin: [0, 0, 0, 10] });
   else if (doc.items.length) content.push({ ol: doc.items.map(t => ({ text: t, margin: [0, 0, 0, 6] })), margin: [0, 0, 0, 8] });
   if (doc.extra) content.push({ text: doc.extra, margin: [0, 0, 0, 10] });
-  if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 0, 0, 10] });
   content.push({ text: doc.outro, margin: [0, 0, 0, 22] });
   content.push({ text: signLines().join("\n"), alignment: "left", lineHeight: 1.25 });
   const atts = attachments();
   if (atts.length) content.push({ text: [{ text: "EKLER:\n", bold: true }, ekLines().join("\n")], margin: [0, 18, 0, 0] });
+  if (doc.loc) content.push({ text: doc.loc, fontSize: 9.5, alignment: "left", margin: [0, 12, 0, 0] });
   atts.forEach((a, i) => a.pages.forEach((src, k) => content.push(
     { text: `EK-${i + 1}: ${a.label}` + (a.pages.length > 1 ? ` (sayfa ${k + 1}/${a.pages.length})` : ""), bold: true, alignment: "center", pageBreak: "before", margin: [0, 0, 0, 12] },
     { image: src, fit: [480, 660], alignment: "center" })));
